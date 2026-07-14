@@ -1,0 +1,2894 @@
+<!DOCTYPE html>
+<html lang="ms" class="h-full bg-amber-50/30">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KIM-22: Kit Interaktif Matematik Pemulihan Khas (Edisi Pengurusan Profesional)</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- html2pdf.js CDN for PDF downloads -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    <!-- Google Fonts (Fredoka & Inter) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@300..700&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        .font-friendly {
+            font-family: 'Fredoka', sans-serif;
+        }
+        .correct-pop {
+            animation: popScale 0.5s ease-out;
+        }
+        @keyframes popScale {
+            0% { transform: scale(0.8); opacity: 0; }
+            50% { transform: scale(1.15); }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        .signature-pad {
+            border: 2px dashed #cbd5e1;
+            background-color: #f8fafc;
+            cursor: crosshair;
+        }
+        /* Printable configurations styling */
+        @media print {
+            .no-print {
+                display: none !important;
+            }
+            .print-only {
+                display: block !important;
+            }
+            input, select, textarea {
+                border: none !important;
+                background: transparent !important;
+                box-shadow: none !important;
+                padding: 0 !important;
+            }
+            .signature-pad {
+                border: none !important;
+                background-color: transparent !important;
+            }
+        }
+    </style>
+</head>
+<body class="h-full flex flex-col overflow-hidden text-slate-800 bg-amber-50/20">
+
+    <!-- Toast Notification Container -->
+    <div id="toast-container" class="fixed top-5 right-5 z-50 flex flex-col gap-2"></div>
+
+    <!-- Custom Confirmation Modal (No browser alerts used) -->
+    <div id="confirm-modal" class="fixed inset-0 bg-slate-900/60 z-50 backdrop-blur-sm hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl w-full max-w-sm p-6 shadow-2xl border border-slate-200 text-center">
+            <div class="w-16 h-16 bg-rose-100 text-rose-600 rounded-full flex items-center justify-center mx-auto mb-4 text-2xl">
+                <i class="fa-solid fa-triangle-exclamation"></i>
+            </div>
+            <h3 class="text-lg font-bold font-friendly text-slate-900 mb-2" id="confirm-title">Padam Rekod?</h3>
+            <p class="text-xs text-slate-500 mb-6 leading-relaxed" id="confirm-message">Tindakan ini akan mengosongkan semua data murid.</p>
+            <div class="flex gap-2 justify-center">
+                <button id="confirm-cancel-btn" class="px-4 py-2 text-xs font-bold font-friendly text-slate-600 bg-slate-100 hover:bg-slate-200 rounded-xl">Batal</button>
+                <button id="confirm-ok-btn" class="px-4 py-2 text-xs font-bold font-friendly text-white bg-rose-600 hover:bg-rose-700 rounded-xl shadow-md">Ya, Teruskan</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Top Navigation Bar (Playful School Theme) -->
+    <header class="bg-gradient-to-r from-teal-500 via-emerald-500 to-green-600 text-white shadow-lg flex-shrink-0 no-print">
+        <div class="max-w-7xl mx-auto px-4 py-3 sm:px-6 lg:px-8 flex flex-col sm:flex-row justify-between items-center gap-3">
+            <div class="flex items-center gap-3">
+                <div class="bg-white/20 p-2 rounded-2xl shadow-inner">
+                    <i class="fa-solid fa-star text-3xl text-yellow-300"></i>
+                </div>
+                <div>
+                    <h1 class="text-2xl sm:text-3xl font-bold font-friendly tracking-wide text-white drop-shadow-md">
+                        KIM-22 <span class="text-lg bg-yellow-400 text-slate-900 font-extrabold px-3 py-1 rounded-full uppercase ml-1">Edisi Pengurusan Profesional</span>
+                    </h1>
+                    <p class="text-xs text-emerald-100 font-medium">Sistem Pengurusan & Pentaksiran Interaktif Kurikulum Matematik Pemulihan Khas</p>
+                </div>
+            </div>
+            
+            <!-- Student Profile Switcher & Backup Tools -->
+            <div class="flex items-center gap-3 flex-wrap">
+                <div class="bg-black/15 hover:bg-black/25 transition-all rounded-2xl px-4 py-2 flex items-center gap-2 border border-white/20">
+                    <i class="fa-solid fa-user-graduate text-yellow-300 text-lg"></i>
+                    <select id="student-selector" onchange="changeActiveStudent()" class="bg-transparent text-white font-bold font-friendly focus:outline-none cursor-pointer text-sm">
+                        <!-- Populated via JS -->
+                    </select>
+                </div>
+                <div class="flex gap-1.5">
+                    <button onclick="openStudentModal()" class="bg-yellow-400 hover:bg-yellow-300 text-slate-900 text-xs font-bold font-friendly px-3 py-2 rounded-xl transition-all shadow-md flex items-center gap-1.5">
+                        <i class="fa-solid fa-user-plus"></i> Daftar Murid
+                    </button>
+                    <button onclick="triggerStudentImport()" class="bg-teal-700 hover:bg-teal-800 text-white text-xs font-bold font-friendly px-3 py-2 rounded-xl transition-all flex items-center gap-1.5" title="Import Senarai Murid">
+                        <i class="fa-solid fa-file-import"></i> Import
+                    </button>
+                    <button onclick="exportStudentData()" class="bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold font-friendly px-3 py-2 rounded-xl transition-all flex items-center gap-1.5" title="Eksport Senarai Murid">
+                        <i class="fa-solid fa-file-export"></i> Eksport
+                    </button>
+                    <input type="file" id="import-file-input" class="hidden" accept=".json" onchange="handleStudentImport(event)">
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Workspace -->
+    <div class="flex-1 flex overflow-hidden">
+        
+        <!-- Sidebar: Navigator 22 Kemahiran -->
+        <aside class="w-80 border-r border-teal-100 bg-white flex flex-col flex-shrink-0 hidden lg:flex no-print">
+            <div class="p-4 border-b border-slate-100 space-y-3 bg-teal-50/30">
+                <div class="relative">
+                    <i class="fa-solid fa-magnifying-glass absolute left-3 top-3 text-teal-600 text-sm"></i>
+                    <input type="text" id="search-skill" oninput="filterSkills()" placeholder="Cari Kemahiran (1-22)..." 
+                           class="w-full pl-10 pr-4 py-2 text-sm rounded-xl border border-teal-200 focus:outline-none focus:ring-2 focus:ring-teal-500 bg-white font-friendly">
+                </div>
+                <div class="flex gap-1 overflow-x-auto pb-1">
+                    <button onclick="setCategoryFilter('all')" class="category-btn active bg-teal-600 text-white font-bold text-xs px-3 py-1.5 rounded-xl transition-all">Semua</button>
+                    <button onclick="setCategoryFilter('nombor')" class="category-btn bg-slate-100 text-slate-600 hover:bg-slate-200 font-bold text-xs px-3 py-1.5 rounded-xl transition-all">Nombor</button>
+                    <button onclick="setCategoryFilter('operasi')" class="category-btn bg-slate-100 text-slate-600 hover:bg-slate-200 font-bold text-xs px-3 py-1.5 rounded-xl transition-all">Operasi</button>
+                    <button onclick="setCategoryFilter('wang')" class="category-btn bg-slate-100 text-slate-600 hover:bg-slate-200 font-bold text-xs px-3 py-1.5 rounded-xl transition-all">Masa/Wang</button>
+                </div>
+            </div>
+
+            <!-- Scrollable Skills List -->
+            <nav id="skills-list" class="flex-1 overflow-y-auto p-3 space-y-2.5 bg-gradient-to-b from-white to-teal-50/10">
+                <!-- Populated via JS -->
+            </nav>
+            
+            <!-- Progress Tracker Footer -->
+            <div class="p-4 border-t border-teal-100 bg-teal-50/40">
+                <div class="flex justify-between items-center mb-1.5 text-xs text-slate-500 font-bold">
+                    <span>Penguasaan Murid Aktif</span>
+                    <span id="sidebar-progress-percent" class="font-extrabold text-teal-700">0%</span>
+                </div>
+                <div class="w-full bg-slate-200 rounded-full h-3 overflow-hidden shadow-inner">
+                    <div id="sidebar-progress-bar" class="bg-gradient-to-r from-teal-500 to-emerald-600 h-3 transition-all duration-500 rounded-full" style="width: 0%"></div>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Workspace Area -->
+        <main class="flex-1 flex flex-col overflow-y-auto">
+            
+            <!-- Tab Navigation Bar -->
+            <div class="bg-white border-b border-teal-100 px-4 py-3 flex justify-between items-center sticky top-0 z-10 flex-shrink-0 shadow-sm overflow-x-auto gap-4 no-print">
+                <div class="flex gap-2">
+                    <button onclick="switchTab('panduan')" id="tab-panduan-btn" class="main-tab active flex items-center gap-2 px-5 py-2.5 rounded-2xl text-sm font-bold font-friendly bg-teal-50 text-teal-700 transition-all">
+                        <i class="fa-solid fa-chalkboard-user text-base"></i> RPH & Live Planner
+                    </button>
+                    <button onclick="switchTab('pembelajaran')" id="tab-pembelajaran-btn" class="main-tab flex items-center gap-2 px-5 py-2.5 rounded-2xl text-sm font-bold font-friendly text-slate-600 hover:bg-slate-50 transition-all">
+                        <i class="fa-solid fa-gamepad text-base"></i> 10 Set Kuiz Visual
+                    </button>
+                    <button onclick="switchTab('manipulatif')" id="tab-manipulatif-btn" class="main-tab flex items-center gap-2 px-5 py-2.5 rounded-2xl text-sm font-bold font-friendly text-slate-600 hover:bg-slate-50 transition-all">
+                        <i class="fa-solid fa-shapes text-base"></i> Sandbox Manipulatif
+                    </button>
+                    <button onclick="switchTab('rekod')" id="tab-rekod-btn" class="main-tab flex items-center gap-2 px-5 py-2.5 rounded-2xl text-sm font-bold font-friendly text-slate-600 hover:bg-slate-50 transition-all">
+                        <i class="fa-solid fa-file-invoice-dollar text-base"></i> Kad Prestasi & Klasifikasi
+                    </button>
+                </div>
+                <div class="lg:hidden">
+                    <button onclick="toggleMobileSidebar()" class="bg-teal-600 hover:bg-teal-700 text-white px-4 py-2 rounded-2xl text-xs font-bold font-friendly flex items-center gap-1 shadow">
+                        <i class="fa-solid fa-bars"></i> Kemahiran
+                    </button>
+                </div>
+            </div>
+
+            <!-- Tab Content Wrapper -->
+            <div class="flex-1 p-4 md:p-6 max-w-7xl w-full mx-auto space-y-6">
+                
+                <!-- TAB 1: 10 AKTIVITI RPH DENGAN FORMAT PLANNER DIKEMAS KINI -->
+                <section id="tab-panduan" class="tab-panel space-y-6">
+                    <div class="grid grid-cols-1 xl:grid-cols-12 gap-6">
+                        
+                        <!-- Left Configuration Panel -->
+                        <div class="xl:col-span-4 bg-white border border-teal-100 rounded-3xl p-5 space-y-5 shadow-sm no-print">
+                            <div class="border-b border-slate-100 pb-3">
+                                <h3 class="text-lg font-bold font-friendly text-teal-950 flex items-center gap-2">
+                                    <i class="fa-solid fa-sliders text-teal-600"></i> Parameter RPH PdPc
+                                </h3>
+                                <p class="text-xs text-slate-400 mt-1">Sediakan pembolehubah RPH anda di bawah:</p>
+                            </div>
+
+                            <!-- Hari Selector -->
+                            <div class="space-y-1.5">
+                                <label class="block text-xs font-bold text-slate-500 uppercase">Hari PdPc</label>
+                                <select id="rph-day-select" onchange="updateLiveRphView()" class="w-full bg-slate-50 font-semibold font-friendly text-sm text-slate-800 px-4 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-teal-500 cursor-pointer">
+                                    <option value="Ahad">Ahad</option>
+                                    <option value="Isnin" selected>Isnin</option>
+                                    <option value="Selasa">Selasa</option>
+                                    <option value="Rabu">Rabu</option>
+                                    <option value="Khamis">Khamis</option>
+                                    <option value="Jumaat">Jumaat</option>
+                                </select>
+                            </div>
+
+                            <!-- Tarikh Picker -->
+                            <div class="space-y-1.5">
+                                <label class="block text-xs font-bold text-slate-500 uppercase">Tarikh</label>
+                                <input type="date" id="rph-date-input" onchange="updateLiveRphView()" class="w-full bg-slate-50 font-semibold text-sm text-slate-800 px-4 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-teal-500">
+                            </div>
+
+                            <!-- Masa Slot Selector -->
+                            <div class="space-y-1.5">
+                                <label class="block text-xs font-bold text-slate-500 uppercase">Sela Masa PdPc</label>
+                                <select id="rph-time-select" onchange="updateLiveRphView()" class="w-full bg-slate-50 font-semibold text-sm text-slate-800 px-4 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-teal-500 cursor-pointer">
+                                    <option value="7.40 - 8.10" selected>7.40 Pagi - 8.10 Pagi (30 Min)</option>
+                                    <option value="8.10 - 8.40">8.10 Pagi - 8.40 Pagi (30 Min)</option>
+                                    <option value="8.40 - 9.10">8.40 Pagi - 9.10 Pagi (30 Min)</option>
+                                    <option value="9.10 - 9.40">9.10 Pagi - 9.40 Pagi (30 Min)</option>
+                                    <option value="9.40 - 10.10">9.40 Pagi - 10.10 Pagi (30 Min)</option>
+                                    <option value="10.10 - 10.40">10.10 Pagi - 10.40 Pagi (30 Min)</option>
+                                    <option value="10.40 - 11.10">10.40 Pagi - 11.10 Pagi (30 Min)</option>
+                                    <option value="11.10 - 11.40">11.10 Pagi - 11.40 Pagi (30 Min)</option>
+                                    <option value="11.40 - 12.10">11.40 Pagi - 12.10 Tengah Hari (30 Min)</option>
+                                    <option value="12.10 - 12.40">12.10 Tengah Hari - 12.40 Tengah Hari (30 Min)</option>
+                                </select>
+                            </div>
+
+                            <!-- Sasaran Kelas Selector -->
+                            <div class="space-y-1.5">
+                                <label class="block text-xs font-bold text-slate-500 uppercase">Sasaran Kelas</label>
+                                <select id="rph-class-select" onchange="updateLiveRphView()" class="w-full bg-slate-50 font-semibold text-sm text-slate-800 px-4 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-teal-500 cursor-pointer">
+                                    <option value="2 Amanah">2 Amanah</option>
+                                    <option value="3 Amanah">3 Amanah</option>
+                                    <option value="4 Amanah">4 Amanah</option>
+                                    <option value="5 Amanah">5 Amanah</option>
+                                </select>
+                            </div>
+
+                            <!-- Refleksi Interactive Builder -->
+                            <div class="space-y-2 border-t border-slate-100 pt-3">
+                                <span class="block text-xs font-bold text-slate-500 uppercase"><i class="fa-solid fa-pen-fancy"></i> Penyediaan Refleksi</span>
+                                <div class="grid grid-cols-2 gap-2">
+                                    <div>
+                                        <label class="block text-[10px] font-bold text-slate-400">MURID CAPAI</label>
+                                        <input type="number" id="rph-achieved-input" value="3" min="0" oninput="updateLiveRphView()" class="w-full bg-slate-50 text-center font-bold px-3 py-1.5 rounded-lg border border-slate-200">
+                                    </div>
+                                    <div>
+                                        <label class="block text-[10px] font-bold text-slate-400">JUMLAH MURID</label>
+                                        <input type="number" id="rph-total-input" value="4" min="1" oninput="updateLiveRphView()" class="w-full bg-slate-50 text-center font-bold px-3 py-1.5 rounded-lg border border-slate-200">
+                                    </div>
+                                </div>
+                                <div class="space-y-1">
+                                    <label class="block text-[10px] font-bold text-slate-400">MASALAH / AKTIVITI TANGGUH</label>
+                                    <select id="rph-delay-reason" onchange="updateLiveRphView()" class="w-full bg-slate-50 text-xs px-3 py-2 rounded-lg border border-slate-200">
+                                        <option value="none" selected>Tiada (PdPc Berjalan Lancar)</option>
+                                        <option value="cuti">Cuti Peristiwa / Cuti Umum</option>
+                                        <option value="mesyuarat">Mesyuarat / Kursus Guru</option>
+                                        <option value="program">Program / Aktiviti Sekolah</option>
+                                        <option value="sakit">Murid Terlibat Saringan Kesihatan</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <!-- Google Classroom & DELIMa Integration Module -->
+                            <div class="p-4 bg-emerald-50 rounded-2xl border border-emerald-200 space-y-3">
+                                <h4 class="text-xs font-bold font-friendly text-emerald-900 uppercase tracking-wide flex items-center gap-1.5">
+                                    <img src="https://placehold.co/16x16/00a86b/ffffff?text=D" class="w-4 h-4 rounded" onerror="this.src='https://placehold.co/16x16?text=D'">
+                                    Integrasi DELIMa & Google
+                                </h4>
+                                <p class="text-[10px] text-emerald-800 leading-relaxed">
+                                    Segerakkan RPH dan Kad Prestasi ini terus ke Akaun DELIMa KPM atau Google Classroom anda.
+                                </p>
+                                <div class="grid grid-cols-2 gap-1.5">
+                                    <button onclick="shareToGoogleClassroom()" class="bg-[#1e7e34] hover:bg-emerald-800 text-white font-bold font-friendly text-[10px] p-2 rounded-xl transition-all flex items-center justify-center gap-1 shadow-sm">
+                                        <i class="fa-brands fa-google-drive"></i> Kongsi RPH
+                                    </button>
+                                    <button onclick="simulateDelimaLogin()" id="delima-auth-btn" class="bg-teal-700 hover:bg-teal-800 text-white font-bold font-friendly text-[10px] p-2 rounded-xl transition-all flex items-center justify-center gap-1 shadow-sm">
+                                        <i class="fa-solid fa-cloud-arrow-up"></i> Hub DELIMa
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Right Printable Live RPH Sheet Panel -->
+                        <div class="xl:col-span-8 space-y-6">
+                            <!-- RPH Activities Quick Selector -->
+                            <div class="bg-gradient-to-r from-teal-50 to-emerald-50/50 border border-teal-100 rounded-3xl p-5 shadow-sm space-y-3 no-print">
+                                <div class="flex justify-between items-center">
+                                    <span class="text-xs font-bold text-teal-800 uppercase tracking-wider block font-friendly">Pilih Satu daripada 10 Aktiviti RPH:</span>
+                                    <div class="flex gap-2">
+                                        <button onclick="printActiveRphSheet()" class="bg-teal-600 hover:bg-teal-700 text-white font-bold font-friendly text-xs px-3 py-1.5 rounded-xl shadow-sm transition-all flex items-center gap-1.5">
+                                            <i class="fa-solid fa-print"></i> Cetak RPH
+                                        </button>
+                                        <button onclick="downloadRphAsPDF()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold font-friendly text-xs px-3 py-1.5 rounded-xl shadow-sm transition-all flex items-center gap-1.5">
+                                            <i class="fa-solid fa-file-pdf"></i> Muat Turun PDF
+                                        </button>
+                                    </div>
+                                </div>
+                                <div class="flex flex-wrap gap-2" id="rph-activity-selector-container">
+                                    <!-- Dynamic Buttons populated by JS -->
+                                </div>
+                            </div>
+
+                            <!-- Printable Live RPH Sheet Card -->
+                            <div id="rph-print-area" class="bg-white border-2 border-slate-200 rounded-3xl p-8 shadow-md space-y-6 relative overflow-hidden">
+                                <div class="absolute inset-0 bg-[radial-gradient(#0d948805_1px,transparent_1px)] [background-size:16px_16px] pointer-events-none"></div>
+
+                                <!-- Header Block -->
+                                <div class="border-b-4 border-double border-teal-600 pb-4 text-center space-y-1 relative z-10">
+                                    <h2 class="text-xl sm:text-2xl font-black font-friendly text-teal-950 uppercase tracking-wide">RANCANGAN PENGAJARAN HARIAN (RPH)</h2>
+                                    <p class="text-xs font-bold text-teal-700 tracking-wider">KSSR PEMULIHAN KHAS MATEMATIK KPM</p>
+                                </div>
+
+                                <!-- Metadata Matrix Table -->
+                                <div class="grid grid-cols-2 sm:grid-cols-4 border border-teal-200 rounded-2xl overflow-hidden text-xs relative z-10 bg-teal-50/10">
+                                    <div class="p-3 border-r border-b sm:border-b-0 border-teal-200 space-y-0.5">
+                                        <span class="text-[9px] text-teal-600 font-extrabold uppercase">HARI</span>
+                                        <strong id="live-rph-day" class="text-sm text-slate-800 font-friendly block">Isnin</strong>
+                                    </div>
+                                    <div class="p-3 border-r border-b sm:border-b-0 border-teal-200 space-y-0.5">
+                                        <span class="text-[9px] text-teal-600 font-extrabold uppercase">TARIKH</span>
+                                        <strong id="live-rph-date" class="text-sm text-slate-800 block">-</strong>
+                                    </div>
+                                    <div class="p-3 border-r border-teal-200 space-y-0.5">
+                                        <span class="text-[9px] text-teal-600 font-extrabold uppercase">MASA PdPc</span>
+                                        <strong id="live-rph-time" class="text-sm text-slate-800 block">-</strong>
+                                    </div>
+                                    <div class="p-3 space-y-0.5">
+                                        <span class="text-[9px] text-teal-600 font-extrabold uppercase">KUMPULAN / KELAS</span>
+                                        <strong id="live-rph-class" class="text-sm text-slate-800 font-friendly block">-</strong>
+                                    </div>
+                                </div>
+
+                                <!-- Lesson Standard Details -->
+                                <div class="space-y-4 relative z-10">
+                                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                        <div class="p-4 bg-teal-50/30 rounded-2xl border border-teal-100 space-y-1">
+                                            <span class="text-[10px] text-teal-800 font-extrabold uppercase block"><i class="fa-solid fa-bookmark"></i> Fokus Kemahiran</span>
+                                            <strong id="live-rph-skill-info" class="text-sm text-teal-950 font-friendly block">-</strong>
+                                        </div>
+                                        <div class="p-4 bg-amber-50/30 rounded-2xl border border-amber-100 space-y-1">
+                                            <span class="text-[10px] text-amber-800 font-extrabold uppercase block"><i class="fa-solid fa-bullseye"></i> Objektif Pembelajaran</span>
+                                            <p id="live-rph-objective" class="text-xs text-slate-700 leading-relaxed font-medium">-</p>
+                                        </div>
+                                    </div>
+
+                                    <!-- BBM & Add-on Video Section -->
+                                    <div class="grid grid-cols-1 md:grid-cols-12 gap-4">
+                                        <div class="p-4 bg-slate-50 rounded-2xl border border-slate-200 space-y-1 md:col-span-7">
+                                            <span class="text-[10px] text-slate-600 font-extrabold uppercase block"><i class="fa-solid fa-toolbox"></i> Bahan Bantu Mengajar (BBM)</span>
+                                            <p id="live-rph-bbm" class="text-xs text-slate-700 leading-relaxed font-medium mb-2">-</p>
+                                        </div>
+                                        
+                                        <!-- Interactive learning embeds / videos from youtube/wayground -->
+                                        <div class="p-4 bg-indigo-50 border border-indigo-100 rounded-2xl space-y-2 md:col-span-5 no-print flex flex-col justify-between">
+                                            <div>
+                                                <span class="text-[9px] text-indigo-700 font-extrabold uppercase block"><i class="fa-brands fa-youtube text-rose-600"></i> BBM Video & Kuiz Interaktif</span>
+                                                <h5 id="active-skill-video-title" class="text-[10px] font-bold text-slate-700 mt-1">Tajuk BBM Digital...</h5>
+                                            </div>
+                                            <div class="flex gap-1">
+                                                <button onclick="launchDigitalBbmVideo()" class="bg-rose-600 hover:bg-rose-700 text-white font-bold font-friendly text-[9px] px-2.5 py-1.5 rounded-lg flex-1 flex items-center justify-center gap-1 shadow-sm">
+                                                    <i class="fa-solid fa-play"></i> Tonton YouTube
+                                                </button>
+                                                <button id="external-quiz-btn" onclick="launchDigitalBbmQuiz()" class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold font-friendly text-[9px] px-2.5 py-1.5 rounded-lg flex-1 flex items-center justify-center gap-1 shadow-sm">
+                                                    <i class="fa-solid fa-gamepad"></i> Kuiz Wayground
+                                                </button>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <!-- Video Embed Player Container -->
+                                    <div id="media-preview-box" class="hidden p-3 bg-slate-900 rounded-2xl border border-slate-800 shadow-inner no-print space-y-2">
+                                        <div class="flex justify-between items-center px-1">
+                                            <span class="text-[9px] text-teal-400 font-bold tracking-wider uppercase"><i class="fa-brands fa-youtube"></i> Pemain Visual KIM-22</span>
+                                            <button onclick="closeMediaPreviewBox()" class="text-slate-400 hover:text-white text-xs font-bold"><i class="fa-solid fa-circle-xmark"></i> Tutup</button>
+                                        </div>
+                                        <div class="aspect-video w-full rounded-xl overflow-hidden bg-black" id="video-iframe-container">
+                                            <!-- Generated dynamic iframe -->
+                                        </div>
+                                    </div>
+
+                                    <!-- Langkah-langkah PdPc -->
+                                    <div class="p-4 border-2 border-dashed border-teal-100 rounded-2xl space-y-3">
+                                        <span class="text-xs font-bold text-teal-800 uppercase block"><i class="fa-solid fa-list-check"></i> Aktiviti PdPc (Langkah Demi Langkah)</span>
+                                        <div id="live-rph-steps" class="text-xs text-slate-700 whitespace-pre-line leading-relaxed space-y-2">
+                                            <!-- Steps loaded dynamically -->
+                                        </div>
+                                    </div>
+
+                                    <!-- Refleksi Output Block -->
+                                    <div class="p-4 bg-teal-900 text-white rounded-2xl shadow-inner space-y-2">
+                                        <span class="text-[10px] text-teal-300 font-extrabold uppercase block"><i class="fa-solid fa-clipboard-user"></i> Penilaian Impak & Refleksi</span>
+                                        <p id="live-rph-reflection" class="text-xs leading-relaxed font-semibold italic text-teal-50">
+                                            -
+                                        </p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+                </section>
+
+                <!-- TAB 2: INTERAKTIF KUIZ 10 SET x 10 SOALAN -->
+                <section id="tab-pembelajaran" class="tab-panel hidden space-y-6">
+                    <div class="bg-white border border-slate-200 rounded-3xl p-6 shadow-sm no-print">
+                        <!-- Quiz Header & Set Selector -->
+                        <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 border-b border-slate-100 pb-5 mb-6">
+                            <div class="space-y-1">
+                                <span id="quiz-header-badge" class="bg-amber-100 text-amber-800 text-xs font-bold px-3 py-1 rounded-full uppercase tracking-wider">Kemahiran 1</span>
+                                <h2 id="quiz-header-title" class="text-2xl font-bold font-friendly text-slate-900">Ujian Diagnostik & Pengukuhan</h2>
+                                <p class="text-xs text-slate-500 font-semibold">Tentukan set soalan bertema di bawah untuk memulakan penilaian murid.</p>
+                            </div>
+                            <div class="flex items-center gap-3 w-full md:w-auto">
+                                <span class="text-xs font-bold text-slate-500">Pilih Set:</span>
+                                <select id="quiz-set-selector" onchange="changeActiveQuizSet()" class="bg-slate-100 font-bold font-friendly text-sm text-slate-800 px-4 py-2.5 rounded-2xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-amber-500 cursor-pointer">
+                                    <!-- Options generated via JS -->
+                                </select>
+                            </div>
+                        </div>
+
+                        <!-- Giant Responsive Quiz Arena -->
+                        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+                            <div class="lg:col-span-8 space-y-6">
+                                <div class="bg-gradient-to-br from-slate-950 via-teal-950 to-slate-900 text-white rounded-3xl p-8 shadow-2xl relative overflow-hidden min-h-[420px] flex flex-col justify-between">
+                                    <div class="absolute inset-0 bg-[radial-gradient(#ffffff05_1px,transparent_1px)] [background-size:24px_24px] pointer-events-none"></div>
+                                    
+                                    <!-- Progress & Score Indicators -->
+                                    <div class="flex justify-between items-center border-b border-white/10 pb-4 relative z-10">
+                                        <span class="text-xs font-bold text-yellow-300 tracking-wider flex items-center gap-2">
+                                            <i class="fa-solid fa-gamepad text-lg animate-pulse"></i> SESI MENJAWAB: <span id="display-active-student-name" class="bg-teal-700 px-3 py-1 rounded-full text-white font-friendly">Nama Murid</span>
+                                        </span>
+                                        <div class="flex items-center gap-4">
+                                            <span id="quiz-question-number-indicator" class="text-xs font-bold font-friendly text-teal-200">SOALAN 1 DARI 10</span>
+                                            <span id="quiz-score-badge" class="bg-yellow-400 text-slate-950 text-xs font-extrabold px-2.5 py-1 rounded-full"><i class="fa-solid fa-star"></i> <span id="quiz-score-val">0</span>/10</span>
+                                        </div>
+                                    </div>
+
+                                    <!-- Question Text -->
+                                    <div class="my-6 text-center space-y-6 relative z-10 flex-1 flex flex-col justify-center items-center">
+                                        <h3 id="display-quiz-question-text" class="text-2xl sm:text-3xl font-bold font-friendly leading-snug text-white max-w-2xl drop-shadow">
+                                            Soalan pemulihan sedang dimuatkan...
+                                        </h3>
+                                        
+                                        <!-- Visual Section -->
+                                        <div id="quiz-visual-panel" class="w-full flex justify-center items-center gap-12 py-4">
+                                            <!-- Interactive emojis or SVG shapes with dynamic scaling generated here -->
+                                        </div>
+                                    </div>
+
+                                    <!-- Interactive Giant Options Grid -->
+                                    <div id="quiz-options-container" class="grid grid-cols-1 sm:grid-cols-2 gap-4 relative z-10 pt-4 border-t border-white/10">
+                                        <!-- Dynamic large choice buttons generated here -->
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="lg:col-span-4 space-y-6">
+                                <div class="bg-amber-50/50 border border-amber-200 rounded-3xl p-5 space-y-4">
+                                    <h4 class="font-bold text-base font-friendly text-amber-900 flex items-center gap-2">
+                                        <i class="fa-solid fa-user-shield text-amber-600"></i> Pentaksiran Guru & Rekod
+                                    </h4>
+                                    <p class="text-xs text-slate-600 leading-relaxed">
+                                        Setiap set mengandungi **10 soalan progresif** yang direka khas untuk menilai keupayaan murid. Skor akan disimpan terus di bawah profil murid yang dipilih.
+                                    </p>
+                                    
+                                    <!-- Manual Mastery Checkbox for current student -->
+                                    <div class="pt-3 border-t border-amber-200/50 space-y-3">
+                                        <span class="text-xs font-bold text-slate-500 uppercase block">Status Penguasaan Murid Aktif:</span>
+                                        <button onclick="toggleActiveSkillMastery()" id="quick-mastery-toggle-btn" class="w-full bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold font-friendly py-3 px-4 rounded-2xl transition-all shadow-sm flex items-center justify-center gap-2 text-sm">
+                                            <i class="fa-regular fa-square text-lg"></i> Belum Dikuasai
+                                        </button>
+                                        <button onclick="goToNextSkill()" class="w-full bg-teal-600 hover:bg-teal-700 text-white font-bold font-friendly py-3 px-4 rounded-2xl transition-all shadow-md flex items-center justify-center gap-2 text-sm">
+                                            Kemahiran Seterusnya <i class="fa-solid fa-arrow-right"></i>
+                                        </button>
+                                    </div>
+                                </div>
+
+                                <div class="bg-slate-50 border border-slate-200 rounded-3xl p-5 text-xs text-slate-500 space-y-2">
+                                    <span class="font-bold text-slate-700 block uppercase"><i class="fa-solid fa-lightbulb text-yellow-500"></i> Syarat Auto-Kuasai</span>
+                                    <p>Skor kuiz sebanyak **8/10 atau lebih** akan menandakan kemahiran ini secara automatik sebagai **"Dikuasai"** dalam profil murid.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- TAB 3: SANDBOX MANIPULATIF DIGITAL -->
+                <section id="tab-manipulatif" class="tab-panel hidden space-y-6">
+                    <div class="grid grid-cols-1 md:grid-cols-4 gap-6 no-print">
+                        <div class="md:col-span-1 space-y-2 bg-white p-4 rounded-3xl border border-slate-200 flex flex-row md:flex-col overflow-x-auto gap-2">
+                            <button onclick="switchManipulative('pembilang')" id="manip-btn-pembilang" class="manip-tab-btn active w-full flex items-center justify-start gap-3 px-4 py-3 rounded-2xl text-xs font-bold font-friendly bg-teal-50 text-teal-700">
+                                <i class="fa-solid fa-circle text-red-500 text-base"></i> Pembilang Warna
+                            </button>
+                            <button onclick="switchManipulative('tambahtolak')" id="manip-btn-tambahtolak" class="manip-tab-btn w-full flex items-center justify-start gap-3 px-4 py-3 rounded-2xl text-xs font-bold font-friendly text-slate-600 hover:bg-slate-50">
+                                <i class="fa-solid fa-calculator text-blue-500 text-base"></i> Tambah & Tolak Visual
+                            </button>
+                            <button onclick="switchManipulative('darabbahagi')" id="manip-btn-darabbahagi" class="manip-tab-btn w-full flex items-center justify-start gap-3 px-4 py-3 rounded-2xl text-xs font-bold font-friendly text-slate-600 hover:bg-slate-50">
+                                <i class="fa-solid fa-layer-group text-fuchsia-500 text-base"></i> Darab & Bahagi Visual
+                            </button>
+                            <button onclick="switchManipulative('tekniksifir')" id="manip-btn-tekniksifir" class="manip-tab-btn w-full flex items-center justify-start gap-3 px-4 py-3 rounded-2xl text-xs font-bold font-friendly text-slate-600 hover:bg-slate-50">
+                                <i class="fa-solid fa-wand-magic-sparkles text-amber-500 text-base"></i> Teknik Sifir Pantas
+                            </button>
+                            <button onclick="switchManipulative('tenframe')" id="manip-btn-tenframe" class="manip-tab-btn w-full flex items-center justify-start gap-3 px-4 py-3 rounded-2xl text-xs font-bold font-friendly text-slate-600 hover:bg-slate-50">
+                                <i class="fa-solid fa-table-cells text-indigo-500 text-base"></i> Bingkai Sepuluh
+                            </button>
+                            <button onclick="switchManipulative('wang')" id="manip-btn-wang" class="manip-tab-btn w-full flex items-center justify-start gap-3 px-4 py-3 rounded-2xl text-xs font-bold font-friendly text-slate-600 hover:bg-slate-50">
+                                <i class="fa-solid fa-money-bill-wave text-emerald-500 text-base"></i> Wang Interaktif
+                            </button>
+                            <button onclick="switchManipulative('jam')" id="manip-btn-jam" class="manip-tab-btn w-full flex items-center justify-start gap-3 px-4 py-3 rounded-2xl text-xs font-bold font-friendly text-slate-600 hover:bg-slate-50">
+                                <i class="fa-solid fa-clock text-amber-500 text-base"></i> Jam Analog Model
+                            </button>
+                        </div>
+
+                        <div class="md:col-span-3 bg-white border border-slate-200 rounded-3xl p-6 shadow-sm min-h-[460px] flex flex-col">
+                            <!-- Pembilang Warna Box -->
+                            <div id="sandbox-pembilang" class="manip-panel flex-1 flex flex-col justify-between space-y-4">
+                                <div>
+                                    <h3 class="font-bold text-lg font-friendly text-teal-950">Pembilang Bulatan Warna</h3>
+                                    <p class="text-xs text-slate-500">Klik butang untuk menambah guli warna ke kotak konkrit digital.</p>
+                                </div>
+                                <div class="flex-1 border-2 border-dashed border-slate-200 rounded-2xl bg-slate-50 p-6 flex flex-wrap content-start gap-3 relative min-h-[220px]" id="counters-box">
+                                    <span class="absolute inset-0 flex items-center justify-center text-slate-300 font-bold text-2xl font-friendly select-none pointer-events-none" id="counters-box-empty-text">KOTAK PEMBILANG KOSONG</span>
+                                </div>
+                                <div class="flex flex-wrap items-center justify-between gap-4 bg-slate-50 p-4 rounded-2xl border border-slate-100">
+                                    <div class="flex gap-2">
+                                        <button onclick="addDigitalCounter('red')" class="bg-rose-500 hover:bg-rose-600 text-white font-bold font-friendly text-sm px-4 py-2.5 rounded-xl shadow-md transition-all flex items-center gap-1.5">Merah</button>
+                                        <button onclick="addDigitalCounter('blue')" class="bg-sky-500 hover:bg-sky-600 text-white font-bold font-friendly text-sm px-4 py-2.5 rounded-xl shadow-md transition-all flex items-center gap-1.5">Biru</button>
+                                        <button onclick="addDigitalCounter('yellow')" class="bg-amber-400 hover:bg-amber-500 text-slate-900 font-bold font-friendly text-sm px-4 py-2.5 rounded-xl shadow-md transition-all flex items-center gap-1.5">Kuning</button>
+                                    </div>
+                                    <div class="flex items-center gap-4">
+                                        <span class="text-base font-bold font-friendly text-teal-950">Jumlah: <span id="digital-counter-sum" class="text-2xl text-teal-600">0</span></span>
+                                        <button onclick="clearDigitalCounters()" class="bg-slate-200 hover:bg-slate-300 text-slate-700 font-bold font-friendly text-xs px-4 py-2.5 rounded-xl transition-all">Sifar</button>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Tambah & Tolak Visual Box -->
+                            <div id="sandbox-tambahtolak" class="manip-panel hidden flex-1 flex flex-col justify-between space-y-4">
+                                <div>
+                                    <h3 class="font-bold text-lg font-friendly text-teal-950">Papan Tambah & Tolak Interaktif</h3>
+                                    <p class="text-xs text-slate-500">Membantu murid memahami konsep gabungan (Tambah) dan konsep pangkah/buang (Tolak) secara visual.</p>
+                                </div>
+                                <div class="flex gap-2 bg-slate-100 p-1 rounded-xl self-start text-xs font-bold">
+                                    <button id="tt-mode-tambah" onclick="setTTMode('tambah')" class="px-4 py-2 bg-white text-teal-700 rounded-lg shadow-sm transition-all"><i class="fa-solid fa-plus mr-1"></i> Operasi Tambah</button>
+                                    <button id="tt-mode-tolak" onclick="setTTMode('tolak')" class="px-4 py-2 text-slate-600 rounded-lg transition-all"><i class="fa-solid fa-minus mr-1"></i> Operasi Tolak</button>
+                                </div>
+
+                                <div id="tambahtolak-arena" class="flex-1 border-2 border-dashed border-slate-200 rounded-2xl bg-slate-50/50 p-6 flex flex-col justify-center items-center gap-6 min-h-[240px]">
+                                    <!-- Dynamic Addition or Subtraction Arena will be populated here -->
+                                </div>
+
+                                <div id="tambahtolak-math" class="bg-gradient-to-r from-teal-50 to-emerald-50 p-4 rounded-2xl border border-teal-100 text-center">
+                                    <!-- Live math formula display -->
+                                </div>
+
+                                <div class="bg-slate-50 p-4 rounded-2xl border border-slate-100 flex flex-wrap gap-3 items-center justify-between">
+                                    <div id="tt-controls-add" class="flex items-center gap-4 text-xs font-bold">
+                                        <div class="flex items-center gap-1.5">
+                                            <span>Kumpulan A:</span>
+                                            <button onclick="adjustTTVal('a', -1)" class="w-8 h-8 bg-slate-200 hover:bg-slate-300 rounded-lg font-bold text-sm">-</button>
+                                            <span id="tt-val-a" class="text-base font-bold font-friendly w-4 text-center">3</span>
+                                            <button onclick="adjustTTVal('a', 1)" class="w-8 h-8 bg-slate-200 hover:bg-slate-300 rounded-lg font-bold text-sm">+</button>
+                                        </div>
+                                        <div class="flex items-center gap-1.5">
+                                            <span>Kumpulan B:</span>
+                                            <button onclick="adjustTTVal('b', -1)" class="w-8 h-8 bg-slate-200 hover:bg-slate-300 rounded-lg font-bold text-sm">-</button>
+                                            <span id="tt-val-b" class="text-base font-bold font-friendly w-4 text-center">2</span>
+                                            <button onclick="adjustTTVal('b', 1)" class="w-8 h-8 bg-slate-200 hover:bg-slate-300 rounded-lg font-bold text-sm">+</button>
+                                        </div>
+                                        <button onclick="executeAddCombine()" class="bg-teal-600 hover:bg-teal-700 text-white font-bold font-friendly px-4 py-2.5 rounded-xl shadow-md transition-all">GABUNGKAN!</button>
+                                    </div>
+                                    <div id="tt-controls-sub" class="hidden flex items-center gap-3 text-xs font-bold">
+                                        <div class="flex items-center gap-1.5">
+                                            <span>Jumlah Asal:</span>
+                                            <button onclick="adjustTTVal('t', -1)" class="w-8 h-8 bg-slate-200 hover:bg-slate-300 rounded-lg font-bold text-sm">-</button>
+                                            <span id="tt-val-total" class="text-base font-bold font-friendly w-4 text-center">6</span>
+                                            <button onclick="adjustTTVal('t', 1)" class="w-8 h-8 bg-slate-200 hover:bg-slate-300 rounded-lg font-bold text-sm">+</button>
+                                        </div>
+                                        <span class="text-slate-400 text-[11px] font-normal italic">Klik terus pada buah epal di atas untuk menolak/pangkah!</span>
+                                    </div>
+                                    <button onclick="resetTTModulo()" class="bg-slate-200 hover:bg-slate-300 text-slate-700 font-bold font-friendly text-xs px-4 py-2.5 rounded-xl transition-all">Mula Semula</button>
+                                </div>
+                            </div>
+
+                            <!-- Darab & Bahagi Visual Box -->
+                            <div id="sandbox-darabbahagi" class="manip-panel hidden flex-1 flex flex-col justify-between space-y-4">
+                                <div>
+                                    <h3 class="font-bold text-lg font-friendly text-teal-950">Papan Darab & Bahagi Konkrit</h3>
+                                    <p class="text-xs text-slate-500">Melihat kumpulan & ahli (Darab) serta pengagihan sama rata (Bahagi) menggunakan simulasi piring.</p>
+                                </div>
+                                <div class="flex gap-2 bg-slate-100 p-1 rounded-xl self-start text-xs font-bold">
+                                    <button id="db-mode-darab" onclick="setDBMode('darab')" class="px-4 py-2 bg-white text-teal-700 rounded-lg shadow-sm transition-all"><i class="fa-solid fa-xmark mr-1"></i> Konsep Darab</button>
+                                    <button id="db-mode-bahagi" onclick="setDBMode('bahagi')" class="px-4 py-2 text-slate-600 rounded-lg transition-all"><i class="fa-solid fa-divide mr-1"></i> Konsep Bahagi</button>
+                                </div>
+
+                                <div id="db-display-arena" class="flex-1 border-2 border-dashed border-slate-200 rounded-2xl bg-slate-50/50 p-6 flex flex-wrap justify-center items-center gap-6 min-h-[220px]">
+                                    <!-- Dynamic content populated by JS -->
+                                </div>
+
+                                <div id="db-explainer-panel" class="bg-gradient-to-r from-teal-50 to-emerald-50 p-4 rounded-2xl border border-teal-100 text-center">
+                                    <!-- Concept text -->
+                                </div>
+
+                                <div class="bg-slate-50 p-4 rounded-2xl border border-slate-100 space-y-3">
+                                    <div id="db-controls-darab" class="grid grid-cols-2 gap-3 text-xs">
+                                        <div>
+                                            <span class="block font-bold text-slate-500 mb-1">BILANGAN KUMPULAN (PINGGAN):</span>
+                                            <div class="flex items-center gap-2">
+                                                <button onclick="adjustDarabVal('g', -1)" class="w-8 h-8 bg-slate-200 hover:bg-slate-300 rounded-lg font-bold text-base">-</button>
+                                                <span id="db-val-groups" class="text-lg font-bold font-friendly w-8 text-center">3</span>
+                                                <button onclick="adjustDarabVal('g', 1)" class="w-8 h-8 bg-slate-200 hover:bg-slate-300 rounded-lg font-bold text-base">+</button>
+                                            </div>
+                                        </div>
+                                        <div>
+                                            <span class="block font-bold text-slate-500 mb-1">AHLI SETIAP PINGGAN (EPAL):</span>
+                                            <div class="flex items-center gap-2">
+                                                <button onclick="adjustDarabVal('m', -1)" class="w-8 h-8 bg-slate-200 hover:bg-slate-300 rounded-lg font-bold text-base">-</button>
+                                                <span id="db-val-members" class="text-lg font-bold font-friendly w-8 text-center">4</span>
+                                                <button onclick="adjustDarabVal('m', 1)" class="w-8 h-8 bg-slate-200 hover:bg-slate-300 rounded-lg font-bold text-base">+</button>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <div id="db-controls-bahagi" class="hidden grid grid-cols-2 gap-3 text-xs">
+                                        <div>
+                                            <span class="block font-bold text-slate-500 mb-1">JUMLAH BARANG ASAL (EPAL):</span>
+                                            <div class="flex items-center gap-2">
+                                                <button onclick="adjustBahagiVal('t', -1)" class="w-8 h-8 bg-slate-200 hover:bg-slate-300 rounded-lg font-bold text-base">-</button>
+                                                <span id="db-val-total" class="text-lg font-bold font-friendly w-8 text-center">12</span>
+                                                <button onclick="adjustBahagiVal('t', 1)" class="w-8 h-8 bg-slate-200 hover:bg-slate-300 rounded-lg font-bold text-base">+</button>
+                                            </div>
+                                        </div>
+                                        <div>
+                                            <span class="block font-bold text-slate-500 mb-1">KONGSI KEPADA (PINGGAN):</span>
+                                            <div class="flex items-center gap-2">
+                                                <button onclick="adjustBahagiVal('s', -1)" class="w-8 h-8 bg-slate-200 hover:bg-slate-300 rounded-lg font-bold text-base">-</button>
+                                                <span id="db-val-share" class="text-lg font-bold font-friendly w-8 text-center">3</span>
+                                                <button onclick="adjustBahagiVal('s', 1)" class="w-8 h-8 bg-slate-200 hover:bg-slate-300 rounded-lg font-bold text-base">+</button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Teknik Sifir Pantas Box -->
+                            <div id="sandbox-tekniksifir" class="manip-panel hidden flex-1 flex flex-col justify-between space-y-4">
+                                <div>
+                                    <h3 class="font-bold text-lg font-friendly text-teal-950">Teknik Sifir Pantas Pemulihan</h3>
+                                    <p class="text-xs text-slate-500">Mempelajari sifir dengan cara mudah melalui simulasi Jari Sembilan interaktif dan Grid Sifir Dinamik.</p>
+                                </div>
+                                <div class="flex gap-2 bg-slate-100 p-1 rounded-xl self-start text-xs font-bold">
+                                    <button id="ts-mode-jari" onclick="setTSMode('jari')" class="px-4 py-2 bg-white text-teal-700 rounded-lg shadow-sm transition-all"><i class="fa-solid fa-hands mr-1"></i> Teknik Sifir Jari (Sifir 9)</button>
+                                    <button id="ts-mode-kotak" onclick="setTSMode('kotak')" class="px-4 py-2 text-slate-600 rounded-lg transition-all"><i class="fa-solid fa-border-all mr-1"></i> Kaedah Grid Sifir</button>
+                                </div>
+
+                                <!-- Dynamic Sifir Arena -->
+                                <div id="sifir-arena" class="flex-1 border-2 border-dashed border-slate-200 rounded-2xl bg-slate-50/50 p-6 flex flex-col justify-center items-center min-h-[260px]">
+                                    <!-- Content will be swapped by JS -->
+                                </div>
+
+                                <div id="sifir-math-explainer" class="bg-gradient-to-r from-amber-50 to-orange-50 p-4 rounded-2xl border border-amber-100 text-center">
+                                    <!-- Explain formulas -->
+                                </div>
+                            </div>
+
+                            <!-- Ten Frame Box -->
+                            <div id="sandbox-tenframe" class="manip-panel hidden flex-1 flex flex-col justify-between space-y-4">
+                                <div>
+                                    <h3 class="font-bold text-lg font-friendly text-teal-950">Bingkai Sepuluh (Ten-Frames)</h3>
+                                    <p class="text-xs text-slate-500">Sesuai untuk visualisasi tambah/tolak lingkungan 10 dan 18. Klik mana-mana petak kosong.</p>
+                                </div>
+                                <div class="flex-1 flex flex-col sm:flex-row justify-center items-center gap-6 py-4">
+                                    <div class="space-y-1">
+                                        <span class="text-xs font-bold text-slate-400 block text-center">Bingkai A (Sepuluh)</span>
+                                        <div class="grid grid-cols-5 border-4 border-slate-700 rounded-2xl overflow-hidden shadow-md bg-white w-[250px] h-[100px]" id="tenframe-grid-1"></div>
+                                    </div>
+                                    <div class="space-y-1">
+                                        <span class="text-xs font-bold text-slate-400 block text-center">Bingkai B (Sepuluh)</span>
+                                        <div class="grid grid-cols-5 border-4 border-slate-700 rounded-2xl overflow-hidden shadow-md bg-white w-[250px] h-[100px]" id="tenframe-grid-2"></div>
+                                    </div>
+                                </div>
+                                <div class="flex flex-wrap items-center justify-between gap-4 bg-slate-50 p-4 rounded-2xl border border-slate-100">
+                                    <div class="flex items-center gap-3">
+                                        <button onclick="setTenframeActiveColor('red')" id="tf-color-red" class="tenframe-tool active border-2 border-teal-600 w-10 h-10 bg-rose-500 rounded-full flex items-center justify-center text-white font-bold">R</button>
+                                        <button onclick="setTenframeActiveColor('yellow')" id="tf-color-yellow" class="tenframe-tool border-2 border-transparent w-10 h-10 bg-amber-400 rounded-full flex items-center justify-center text-slate-900 font-bold">Y</button>
+                                        <button onclick="setTenframeActiveColor('eraser')" id="tf-color-eraser" class="tenframe-tool border-2 border-transparent w-10 h-10 bg-slate-200 rounded-full flex items-center justify-center text-slate-600"><i class="fa-solid fa-eraser"></i></button>
+                                    </div>
+                                    <div class="flex gap-4 items-center">
+                                        <div class="text-sm font-bold text-slate-700">Merah: <span id="tf-count-red" class="text-rose-600">0</span> | Kuning: <span id="tf-count-yellow" class="text-amber-500">0</span></div>
+                                        <button onclick="clearTenframes()" class="bg-slate-200 hover:bg-slate-300 text-slate-700 font-bold font-friendly text-xs px-4 py-2.5 rounded-xl transition-all">Sifar</button>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Wang Sandbox -->
+                            <div id="sandbox-wang" class="manip-panel hidden flex-1 flex flex-col justify-between space-y-4">
+                                <div>
+                                    <h3 class="font-bold text-lg font-friendly text-teal-950">Virtual Wang Mainan Malaysia</h3>
+                                    <p class="text-xs text-slate-500">Klik butang wang ringgit di bawah untuk melontar wang ke dalam dompet.</p>
+                                </div>
+                                <div class="flex-1 border-2 border-dashed border-slate-200 rounded-2xl bg-emerald-50/20 p-6 flex flex-wrap content-start gap-3 relative min-h-[220px]" id="wallet-box">
+                                    <span class="absolute inset-0 flex items-center justify-center text-emerald-900/10 font-bold text-2xl font-friendly select-none pointer-events-none" id="wallet-box-empty-text">DOMPET KOSONG</span>
+                                </div>
+                                <div class="bg-slate-50 p-4 rounded-2xl border border-slate-100 space-y-3">
+                                    <div class="flex flex-wrap gap-2">
+                                        <button onclick="addMoneyToWallet(1)" class="bg-blue-600 text-white font-extrabold text-xs px-3 py-2 rounded-xl shadow-sm hover:bg-blue-700">RM1</button>
+                                        <button onclick="addMoneyToWallet(5)" class="bg-green-600 text-white font-extrabold text-xs px-3 py-2 rounded-xl shadow-sm hover:bg-green-700">RM5</button>
+                                        <button onclick="addMoneyToWallet(10)" class="bg-red-600 text-white font-extrabold text-xs px-3 py-2 rounded-xl shadow-sm hover:bg-red-700">RM10</button>
+                                        <button onclick="addMoneyToWallet(20)" class="bg-orange-500 text-white font-extrabold text-xs px-3 py-2 rounded-xl shadow-sm hover:bg-orange-600">RM20</button>
+                                        <button onclick="addMoneyToWallet(50)" class="bg-teal-600 text-white font-extrabold text-xs px-3 py-2 rounded-xl shadow-sm hover:bg-teal-700">RM50</button>
+                                        <button onclick="addMoneyToWallet(100)" class="bg-purple-600 text-white font-extrabold text-xs px-3 py-2 rounded-xl shadow-sm hover:bg-purple-700">RM100</button>
+                                    </div>
+                                    <div class="flex justify-between items-center border-t border-slate-200/50 pt-2">
+                                        <span class="text-base font-bold font-friendly text-emerald-950">Jumlah Wang: <span id="wallet-sum" class="text-2xl text-emerald-600 font-extrabold">RM 0</span></span>
+                                        <button onclick="clearWallet()" class="bg-slate-200 hover:bg-slate-300 text-slate-700 font-bold font-friendly text-xs px-4 py-2.5 rounded-xl transition-all">Kosongkan</button>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Jam Model -->
+                            <div id="sandbox-jam" class="manip-panel hidden flex-1 flex flex-col justify-between space-y-4">
+                                <div>
+                                    <h3 class="font-bold text-lg font-friendly text-teal-950">Model Jam Analog Pintar</h3>
+                                    <p class="text-xs text-slate-500">Gunakan butang di bawah untuk mengubah waktu model jam secara mikro.</p>
+                                </div>
+                                <div class="flex-1 flex flex-col items-center justify-center py-4 space-y-4">
+                                    <div class="relative w-48 h-48 bg-white border-8 border-slate-800 rounded-full shadow-lg flex items-center justify-center">
+                                        <div class="absolute w-4 h-4 bg-slate-900 rounded-full z-30"></div>
+                                        <div class="absolute top-1.5 font-extrabold text-lg text-slate-800 font-friendly">12</div>
+                                        <div class="absolute right-3 top-[41%] font-extrabold text-lg text-slate-800 font-friendly">3</div>
+                                        <div class="absolute bottom-1.5 font-extrabold text-lg text-slate-800 font-friendly">6</div>
+                                        <div class="absolute left-3 top-[41%] font-extrabold text-lg text-slate-800 font-friendly">9</div>
+                                        
+                                        <!-- Hour and Minute Hands -->
+                                        <div id="hour-hand" class="absolute w-1.5 h-12 bg-slate-800 origin-bottom rounded-full z-10 bottom-1/2 transition-transform duration-300" style="transform: rotate(0deg)"></div>
+                                        <div id="minute-hand" class="absolute w-1 h-16 bg-rose-500 origin-bottom rounded-full z-20 bottom-1/2 transition-transform duration-300" style="transform: rotate(0deg)"></div>
+                                    </div>
+                                    <div class="bg-slate-900 px-6 py-2 rounded-2xl shadow-inner">
+                                        <span id="digital-clock-display" class="font-mono text-2xl font-bold text-yellow-300">12:00 Pagi</span>
+                                    </div>
+                                </div>
+                                <div class="flex flex-wrap items-center justify-between gap-4 bg-slate-50 p-3 rounded-2xl border border-slate-100">
+                                    <div class="flex gap-2">
+                                        <button onclick="adjustClockTime(1, 0)" class="bg-teal-600 hover:bg-teal-700 text-white font-bold font-friendly text-xs px-3.5 py-2 rounded-xl transition-all">+1 Jam</button>
+                                        <button onclick="adjustClockTime(0, 15)" class="bg-teal-600 hover:bg-teal-700 text-white font-bold font-friendly text-xs px-3.5 py-2 rounded-xl transition-all">+15 Minit</button>
+                                        <button onclick="adjustClockTime(0, 5)" class="bg-teal-600 hover:bg-teal-700 text-white font-bold font-friendly text-xs px-3.5 py-2 rounded-xl transition-all">+5 Minit</button>
+                                        <button onclick="adjustClockTime(0, 1)" class="bg-teal-600 hover:bg-teal-700 text-white font-bold font-friendly text-xs px-3.5 py-2 rounded-xl transition-all">+1 Minit</button>
+                                    </div>
+                                    <button onclick="resetClock()" class="bg-slate-200 hover:bg-slate-300 text-slate-700 font-bold font-friendly text-xs px-4 py-2 rounded-xl transition-all">Sifar</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- TAB 4: BORANG REKOD PRESTASI & KLASIFIKASI KELAS (DIKEMAS KINI SEPENUHNYA) -->
+                <section id="tab-rekod" class="tab-panel hidden space-y-8">
+                    
+                    <!-- Section A: Dashboard Prestasi Individu Sedia Cetak -->
+                    <div class="bg-white border border-slate-200 rounded-3xl p-6 shadow-sm space-y-6">
+                        <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 border-b border-slate-100 pb-5 no-print">
+                            <div>
+                                <h2 class="text-2xl font-bold font-friendly text-slate-900">Kad Prestasi Individu Murid</h2>
+                                <p class="text-xs text-slate-500 font-medium">Borang Pentaksiran Rasmi KSSR Pemulihan Khas KPM bagi Murid Aktif.</p>
+                            </div>
+                            <div class="flex gap-2">
+                                <button onclick="downloadPerformanceCardAsPDF()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold font-friendly text-xs px-4 py-2.5 rounded-2xl transition-all flex items-center gap-2 shadow-sm">
+                                    <i class="fa-solid fa-file-pdf"></i> Muat Turun PDF Kad
+                                </button>
+                                <button onclick="openResetProgressConfirmation()" class="bg-rose-50 hover:bg-rose-100 text-rose-700 font-bold font-friendly text-xs px-4 py-2.5 rounded-2xl transition-all flex items-center gap-2">
+                                    <i class="fa-solid fa-rotate-left"></i> Kosongkan Prestasi
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Main Printable Performance Card Wrap -->
+                        <div id="student-performance-card" class="bg-white p-6 sm:p-8 border border-slate-300 rounded-3xl space-y-6 relative">
+                            <!-- School Watermark -->
+                            <div class="absolute inset-0 bg-[radial-gradient(#0f766e05_1px,transparent_1px)] [background-size:20px_20px] pointer-events-none"></div>
+
+                            <!-- Header -->
+                            <div class="text-center border-b-2 border-slate-300 pb-4 space-y-1">
+                                <h2 class="text-lg font-black text-slate-950 font-friendly uppercase">LAPORAN PRESTASI PENGUASAAN INDIVIDU</h2>
+                                <p class="text-[10px] font-bold text-teal-700 tracking-wider uppercase">KURIKULUM MATEMATIK PEMULIHAN KHAS KPM</p>
+                            </div>
+
+                            <!-- Student Info Section (Includes MyKid and Photo Upload) -->
+                            <div class="grid grid-cols-1 md:grid-cols-4 gap-6 bg-slate-50 p-5 rounded-2xl border border-slate-200 relative z-10">
+                                <!-- Profile Photo Upload Section -->
+                                <div class="md:col-span-1 flex flex-col items-center justify-center space-y-2">
+                                    <div class="w-28 h-28 bg-white border-2 border-slate-300 rounded-2xl shadow-inner overflow-hidden flex items-center justify-center relative group">
+                                        <img id="student-photo-preview" src="https://placehold.co/120x120/0f766e/ffffff?text=Murid" class="w-full h-full object-cover">
+                                        <label class="absolute inset-0 bg-black/60 opacity-0 group-hover:opacity-100 transition-opacity flex flex-col items-center justify-center text-white text-[10px] font-bold cursor-pointer no-print">
+                                            <i class="fa-solid fa-camera text-base mb-1"></i> Tukar Foto
+                                            <input type="file" id="student-photo-input" class="hidden" accept="image/*" onchange="uploadStudentPhoto(event)">
+                                        </label>
+                                    </div>
+                                    <span class="text-[9px] text-slate-400 font-semibold uppercase no-print">Sokong: PNG, JPG, GIF</span>
+                                </div>
+
+                                <!-- Student Metadata Details -->
+                                <div class="md:col-span-3 grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                    <div class="space-y-1">
+                                        <span class="text-[10px] text-slate-400 font-extrabold uppercase">Nama Penuh Murid</span>
+                                        <input type="text" id="perf-input-name" onchange="updateStudentMetaFromPerformanceCard()" class="w-full bg-white font-bold font-friendly text-sm px-3 py-2 rounded-xl border border-slate-200 focus:outline-none focus:ring-1 focus:ring-teal-500">
+                                    </div>
+                                    <div class="space-y-1">
+                                        <span class="text-[10px] text-slate-400 font-extrabold uppercase">Nombor MyKid / ID Murid</span>
+                                        <input type="text" id="perf-input-mykid" placeholder="Cth: 160102-02-0453" onchange="updateStudentMetaFromPerformanceCard()" class="w-full bg-white font-bold font-friendly text-sm px-3 py-2 rounded-xl border border-slate-200 focus:outline-none focus:ring-1 focus:ring-teal-500">
+                                    </div>
+                                    <div class="space-y-1">
+                                        <span class="text-[10px] text-slate-400 font-extrabold uppercase">Nama Kelas</span>
+                                        <strong class="text-sm font-friendly text-teal-700 block mt-1" id="report-student-class-display">2 Amanah</strong>
+                                    </div>
+                                    <div class="space-y-1">
+                                        <span class="text-[10px] text-slate-400 font-extrabold uppercase">Tahap Penguasaan Am</span>
+                                        <div class="flex items-center gap-2 mt-1">
+                                            <strong class="text-xl font-black text-slate-800" id="report-student-percent-display">0%</strong>
+                                            <span class="bg-teal-100 text-teal-800 text-[10px] font-extrabold px-2 py-0.5 rounded-full" id="report-student-summary-count">0/22 Menguasai</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- List of 22 Skills Checklist Matrix Table -->
+                            <div class="overflow-x-auto rounded-2xl border border-slate-200">
+                                <table class="w-full text-left border-collapse">
+                                    <thead class="bg-slate-50 text-slate-500 font-extrabold text-[10px] uppercase border-b border-slate-200">
+                                        <tr>
+                                            <th class="p-4 text-center w-20">Kemahiran</th>
+                                            <th class="p-4">Deskripsi Kemahiran Kurikulum</th>
+                                            <th class="p-4 text-center w-40">Tindakan Penguasaan</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="scorecard-table-body" class="divide-y divide-slate-100 text-xs text-slate-600">
+                                        <!-- Populated via JS -->
+                                    </tbody>
+                                </table>
+                            </div>
+
+                            <!-- Signature Selector Options Panel -->
+                            <div class="bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-3 no-print">
+                                <span class="text-[10px] font-bold text-slate-500 uppercase block">Konfigurasi Pengesahan Tandatangan Kad Laporan:</span>
+                                <div class="flex flex-wrap gap-4 text-xs font-semibold">
+                                    <label class="flex items-center gap-1.5 cursor-pointer">
+                                        <input type="checkbox" id="show-sig-guru" checked onchange="toggleSignatureBlocks()" class="rounded border-slate-300 text-teal-600 focus:ring-teal-500">
+                                        Tunjukkan Guru Pembimbing
+                                    </label>
+                                    <label class="flex items-center gap-1.5 cursor-pointer">
+                                        <input type="checkbox" id="show-sig-ibubapa" onchange="toggleSignatureBlocks()" class="rounded border-slate-300 text-teal-600 focus:ring-teal-500">
+                                        Tunjukkan Ibu Bapa / Penjaga
+                                    </label>
+                                    <label class="flex items-center gap-1.5 cursor-pointer">
+                                        <input type="checkbox" id="show-sig-gb" onchange="toggleSignatureBlocks()" class="rounded border-slate-300 text-teal-600 focus:ring-teal-500">
+                                        Tunjukkan Guru Besar / PK
+                                    </label>
+                                </div>
+                            </div>
+
+                            <!-- Signatures Block Render Space (Beautiful Centered Flex Row) -->
+                            <div class="flex flex-col sm:flex-row justify-center items-start gap-8 pt-6 border-t border-slate-300" id="signatures-wrapper">
+                                
+                                <div class="space-y-2 text-center w-full sm:w-1/3 max-w-[240px]" id="sig-block-guru">
+                                    <span class="text-[10px] font-extrabold text-slate-400 uppercase tracking-wider flex items-center justify-center text-center h-8 leading-tight">Tandatangan Guru Pembimbing</span>
+                                    <div class="relative w-full max-w-[240px] mx-auto">
+                                        <canvas id="signature-canvas-guru" width="240" height="100" class="signature-pad rounded-xl"></canvas>
+                                        <button onclick="clearSignatureCanvas('guru')" class="absolute top-1 right-1 text-[9px] font-bold bg-slate-200 hover:bg-slate-300 px-2 py-0.5 rounded-md no-print">Padam</button>
+                                    </div>
+                                    <div class="mt-2">
+                                        <input type="text" id="sig-name-guru" oninput="saveSignatureNames()" placeholder="Taip Nama Guru Pembimbing" class="w-full bg-transparent text-center font-bold text-xs text-slate-800 border-b border-slate-200 focus:border-teal-500 focus:outline-none py-1">
+                                    </div>
+                                </div>
+
+                                <div class="space-y-2 text-center w-full sm:w-1/3 max-w-[240px] hidden" id="sig-block-ibubapa">
+                                    <span class="text-[10px] font-extrabold text-slate-400 uppercase tracking-wider flex items-center justify-center text-center h-8 leading-tight">Tandatangan Ibu Bapa / Penjaga</span>
+                                    <div class="relative w-full max-w-[240px] mx-auto">
+                                        <canvas id="signature-canvas-ibubapa" width="240" height="100" class="signature-pad rounded-xl"></canvas>
+                                        <button onclick="clearSignatureCanvas('ibubapa')" class="absolute top-1 right-1 text-[9px] font-bold bg-slate-200 hover:bg-slate-300 px-2 py-0.5 rounded-md no-print">Padam</button>
+                                    </div>
+                                    <div class="mt-2">
+                                        <input type="text" id="sig-name-ibubapa" oninput="saveSignatureNames()" placeholder="Taip Nama Ibu Bapa / Penjaga" class="w-full bg-transparent text-center font-bold text-xs text-slate-800 border-b border-slate-200 focus:border-teal-500 focus:outline-none py-1">
+                                    </div>
+                                </div>
+
+                                <div class="space-y-2 text-center w-full sm:w-1/3 max-w-[240px] hidden" id="sig-block-gb">
+                                    <span class="text-[10px] font-extrabold text-slate-400 uppercase tracking-wider flex items-center justify-center text-center h-8 leading-tight">Tandatangan Guru Besar / Penolong Kanan</span>
+                                    <div class="relative w-full max-w-[240px] mx-auto">
+                                        <canvas id="signature-canvas-gb" width="240" height="100" class="signature-pad rounded-xl"></canvas>
+                                        <button onclick="clearSignatureCanvas('gb')" class="absolute top-1 right-1 text-[9px] font-bold bg-slate-200 hover:bg-slate-300 px-2 py-0.5 rounded-md no-print">Padam</button>
+                                    </div>
+                                    <div class="mt-2">
+                                        <input type="text" id="sig-name-gb" oninput="saveSignatureNames()" placeholder="Taip Nama Guru Besar / PK" class="w-full bg-transparent text-center font-bold text-xs text-slate-800 border-b border-slate-200 focus:border-teal-500 focus:outline-none py-1">
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Section B: Papan Pemuka Perbandingan & Klasifikasi Kelas (Matrix Classifier) -->
+                    <div class="bg-white border border-slate-200 rounded-3xl p-6 shadow-sm space-y-6 no-print">
+                        <div>
+                            <h2 class="text-2xl font-bold font-friendly text-slate-900">Carta Perbandingan & Klasifikasi Kelas</h2>
+                            <p class="text-xs text-slate-500 font-medium">Bantu guru mengenal pasti dan mengklasifikasikan murid mengikut tahap penguasaan kemahiran secara masa nyata.</p>
+                        </div>
+
+                        <!-- Bar Comparison Chart Container -->
+                        <div class="bg-slate-50 p-6 rounded-2xl border border-slate-200 space-y-4">
+                            <span class="text-xs font-bold text-slate-500 uppercase block tracking-wider"><i class="fa-solid fa-chart-bar text-teal-600 mr-1.5"></i> Peratusan Penguasaan Murid (%)</span>
+                            <div class="space-y-3" id="class-comparison-bars-container">
+                                <!-- Generated Bars via JS -->
+                            </div>
+                        </div>
+
+                        <!-- Mastery Matrix Grid (Mengklasifikasikan Murid) -->
+                        <div class="bg-slate-50 p-6 rounded-2xl border border-slate-200 space-y-4 overflow-hidden">
+                            <div class="flex justify-between items-center">
+                                <span class="text-xs font-bold text-slate-500 uppercase block tracking-wider"><i class="fa-solid fa-border-all text-teal-600 mr-1.5"></i> Grid Matriks Penguasaan (K1 - K22)</span>
+                                <span class="text-[10px] bg-emerald-100 text-emerald-800 font-bold px-2 py-0.5 rounded-full">Hijau: Kuasai | Kelabu: Belum</span>
+                            </div>
+                            
+                            <!-- Matrix Scroll Frame -->
+                            <div class="overflow-x-auto max-h-[380px] border border-slate-200 rounded-xl">
+                                <table class="w-full text-left border-collapse bg-white">
+                                    <thead class="bg-slate-100 text-[10px] uppercase font-bold sticky top-0 z-10 border-b border-slate-200">
+                                        <tr id="matrix-header-row">
+                                            <!-- Generated headers (Nama, K1, K2, ... K22) -->
+                                        </tr>
+                                    </thead>
+                                    <tbody id="matrix-body-rows" class="text-xs text-slate-600 divide-y divide-slate-100">
+                                        <!-- Generated rows via JS -->
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+            </div>
+        </main>
+    </div>
+
+    <!-- MODAL: DAFTAR MURID BAHARU -->
+    <div id="student-modal" class="fixed inset-0 bg-slate-900/60 z-50 backdrop-blur-sm hidden flex items-center justify-center p-4 no-print">
+        <div class="bg-white rounded-3xl w-full max-w-md p-6 shadow-2xl border border-slate-200 relative transform transition-all">
+            <button onclick="closeStudentModal()" class="absolute right-4 top-4 text-slate-400 hover:text-slate-600">
+                <i class="fa-solid fa-times text-lg"></i>
+            </button>
+            <h3 class="text-xl font-bold font-friendly text-slate-900 mb-4 flex items-center gap-2">
+                <i class="fa-solid fa-user-graduate text-teal-600"></i> Daftar Profil Murid
+            </h3>
+            <form id="new-student-form" onsubmit="createNewStudent(event)" class="space-y-4">
+                <div class="space-y-1.5">
+                    <label class="block text-xs font-semibold text-slate-600">Nama Penuh Murid</label>
+                    <input type="text" id="new-student-name" required placeholder="Cth: Muhammad Alif Bin Kamal" 
+                           class="w-full px-4 py-2.5 text-sm rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-teal-500">
+                </div>
+                <div class="space-y-1.5">
+                    <label class="block text-xs font-semibold text-slate-600">Nombor MyKid</label>
+                    <input type="text" id="new-student-mykid" required placeholder="Cth: 160504-02-0543" 
+                           class="w-full px-4 py-2.5 text-sm rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-teal-500">
+                </div>
+                <div class="space-y-1.5">
+                    <label class="block text-xs font-semibold text-slate-600">Nama Kelas (Cth: 2 Amanah)</label>
+                    <select id="new-student-class" required class="w-full px-4 py-2.5 text-sm rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-teal-500 bg-white">
+                        <option value="2 Amanah">2 Amanah</option>
+                        <option value="3 Amanah">3 Amanah</option>
+                        <option value="4 Amanah">4 Amanah</option>
+                        <option value="5 Amanah">5 Amanah</option>
+                    </select>
+                </div>
+                <div class="flex gap-2 justify-end pt-3">
+                    <button type="button" onclick="closeStudentModal()" class="px-4 py-2.5 text-xs font-bold font-friendly text-slate-600 bg-slate-100 hover:bg-slate-200 rounded-xl">Batal</button>
+                    <button type="submit" class="px-4 py-2.5 text-xs font-bold font-friendly text-white bg-teal-600 hover:bg-teal-700 rounded-xl shadow-md">Simpan</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MOBILE SIDEBAR -->
+    <div id="mobile-sidebar" class="fixed inset-0 bg-slate-900/60 z-40 backdrop-blur-sm hidden flex items-start justify-end no-print">
+        <div class="w-80 bg-white h-full shadow-2xl flex flex-col p-4">
+            <div class="flex justify-between items-center pb-4 border-b border-slate-100 mb-2">
+                <h3 class="font-bold text-sm text-slate-800 font-friendly">Senarai 22 Kemahiran</h3>
+                <button onclick="toggleMobileSidebar()" class="text-slate-400 hover:text-slate-600"><i class="fa-solid fa-times text-lg"></i></button>
+            </div>
+            <div class="flex-1 overflow-y-auto space-y-1.5" id="mobile-skills-list"></div>
+        </div>
+    </div>
+
+    <script>
+        // Core Curricular Dataset with Embedded Digital YouTube & Wayground BBM Pointers
+        const skillsMetadata = [
+            { id: 1, title: "Pra Nombor", category: "nombor", categoryLabel: "Pra-Nombor", objective: "Mengelaskan warna, saiz, bentuk, dan jenis secara visual.", ytId: "FqS7bV-Lw8Y", quizUrl: "https://wayground.com/admin/quiz/5f6170ba3cd4f1001bc201eb" },
+            { id: 2, title: "Konsep Nombor", category: "nombor", categoryLabel: "Konsep Nombor", objective: "Membandingkan kuantiti banyak/sedikit menggunakan visual maujud.", ytId: "k-X-f-fB00Q", quizUrl: "https://wayground.com/admin/quiz/5f6170ba3cd4f1001bc201eb" },
+            { id: 3, title: "Nombor 1 hingga 9", category: "nombor", categoryLabel: "Asas Nombor", objective: "Membilang, menulis, and memadankan simbol angka 1-9.", ytId: "gB4DkaT2R-c", quizUrl: "https://wayground.com" },
+            { id: 4, title: "Nombor 0 hingga 10", category: "nombor", categoryLabel: "Asas Nombor", objective: "Memahami konsep sifar (0) dan membilang sehingga 10.", ytId: "uL328K4H-fI", quizUrl: "https://wayground.com" },
+            { id: 5, title: "Operasi Tambah Lingkungan 10", category: "operasi", categoryLabel: "Tambah Mudah", objective: "Menyelesaikan operasi tambah dengan jumlah maksima 10.", ytId: "mC_Zq_7t_W8", quizUrl: "https://wayground.com" },
+            { id: 6, title: "Operasi Tolak Lingkungan 10", category: "operasi", categoryLabel: "Tolak Mudah", objective: "Menyelesaikan operasi tolak dengan baki lingkungan 10.", ytId: "4_qTidYcshs", quizUrl: "https://wayground.com" },
+            { id: 7, title: "Nombor 11 hingga 50", category: "nombor", categoryLabel: "Asas Nombor", objective: "Membilang secara turutan menaik/menurun angka 11-50.", ytId: "bYre6Xb3Y8M", quizUrl: "https://wayground.com" },
+            { id: 8, title: "Operasi Tambah Lingkungan 18", category: "operasi", categoryLabel: "Operasi Tambah", objective: "Operasi tambah satu digit yang melampaui lingkungan sepuluh.", ytId: "7L_EskZJbXo", quizUrl: "https://wayground.com" },
+            { id: 9, title: "Operasi Tolak Lingkungan 18", category: "operasi", categoryLabel: "Operasi Tolak", objective: "Operasi tolak nombor satu digit daripada nombor dua digit.", ytId: "q5tI-v6w6Bw", quizUrl: "https://wayground.com" },
+            { id: 10, title: "Tambah Lingkungan 50 (Tanpa Mengumpul)", category: "operasi", categoryLabel: "Tambah Mudah", objective: "Operasi tambah angka dua digit tanpa mengumpul semula.", ytId: "YpY-m88f3v4", quizUrl: "https://wayground.com" },
+            { id: 11, title: "Tambah Lingkungan 50 (Dengan Mengumpul)", category: "operasi", categoryLabel: "Tambah Mengumpul Semula", objective: "Operasi tambah angka dua digit dengan proses kumpul semula.", ytId: "8_8R8_gX_90", quizUrl: "https://wayground.com" },
+            { id: 12, title: "Tolak Lingkungan 50 (Tanpa Mengumpul)", category: "operasi", categoryLabel: "Tolak Mudah", objective: "Operasi tolak angka dua digit tanpa perlu meminjam.", ytId: "V_9bS0u_7wA", quizUrl: "https://wayground.com" },
+            { id: 13, title: "Tolak Lingkungan 50 (Dengan Mengumpul)", category: "operasi", categoryLabel: "Tolak Mengumpul Semula", objective: "Operasi tolak angka dua digit dengan meminjam dari rumah puluh.", ytId: "N5Wb7S5H9Uo", quizUrl: "https://wayground.com" },
+            { id: 14, title: "Nombor 51 hingga 99", category: "nombor", categoryLabel: "Asas Nombor", objective: "Mengenal, menyebut, dan menulis turutan angka 51-99.", ytId: "o5Uv3H6Uv9s", quizUrl: "https://wayground.com" },
+            { id: 15, title: "Tambah Lingkungan 100 (Tanpa Mengumpul)", category: "operasi", categoryLabel: "Tambah Mudah", objective: "Menambah nombor lingkungan 100 secara bentuk lazim mudah.", ytId: "YpY-m88f3v4", quizUrl: "https://wayground.com" },
+            { id: 16, title: "Tambah Lingkungan 100 (Dengan Mengumpul)", category: "operasi", categoryLabel: "Tambah Mengumpul Semula", objective: "Menambah nombor lingkungan 100 dengan kumpul semula sa ke puluh.", ytId: "8_8R8_gX_90", quizUrl: "https://wayground.com" },
+            { id: 17, title: "Tolak Lingkungan 100 (Tanpa Mengumpul)", category: "operasi", categoryLabel: "Tolak Mudah", objective: "Menolak nombor dua digit lingkungan 100 tanpa mengumpul semula.", ytId: "V_9bS0u_7wA", quizUrl: "https://wayground.com" },
+            { id: 18, title: "Tolak Lingkungan 100 (Dengan Mengumpul)", category: "operasi", categoryLabel: "Tolak Mengumpul Semula", objective: "Menolak nombor lingkungan 100 melibatkan pinjaman puluh.", ytId: "N5Wb7S5H9Uo", quizUrl: "https://wayground.com" },
+            { id: 19, title: "Operasi Darab", category: "operasi", categoryLabel: "Operasi Darab", objective: "Memahami konsep penambahan berulang berasaskan kumpulan dan ahli.", ytId: "pW_r5W_Xv9s", quizUrl: "https://wayground.com" },
+            { id: 20, title: "Operasi Bahagi (Hingga 45 ÷ 5)", category: "operasi", categoryLabel: "Operasi Bahagi", objective: "Memahami konsep perkongsian sama rata atau pengagihan adil.", ytId: "uL328K4H-fI", quizUrl: "https://wayground.com" },
+            { id: 21, title: "Wang (Hingga RM100)", category: "wang", categoryLabel: "Wang Malaysia", objective: "Mengecam, mengira jumlah, dan baki wang kertas Malaysia.", ytId: "YpY-m88f3v4", quizUrl: "https://wayground.com" },
+            { id: 22, title: "Masa dan Waktu", category: "wang", categoryLabel: "Masa & Waktu", objective: "Menyebut dan memadankan waktu jam, setengah, dan suku jam.", ytId: "uL328K4H-fI", quizUrl: "https://wayground.com" }
+        ];
+
+        // RPH Database Generation (10 unique activities per skill mapped across classes)
+        function generateRphActivities(skillId) {
+            const classes = ["2 Amanah", "3 Amanah", "4 Amanah", "5 Amanah"];
+            const activities = [];
+            
+            for (let i = 1; i <= 10; i++) {
+                const targetClass = classes[(i - 1) % classes.length];
+                activities.push({
+                    number: i,
+                    title: `Aktiviti ${i}: Simulasi Interaktif Kreatif K${skillId}-${i}`,
+                    targetClass: targetClass,
+                    rphObjective: `Membolehkan murid ${targetClass} menyelesaikan objektif Kemahiran ${skillId} menggunakan strategi langkah-demi-langkah (Fasa CPA).`,
+                    bbm: `Bahan Bantu Belajar KIM-22 bagi Stesen ${i} (Blok Dienes, Papan Putar, kad berlamina).`,
+                    stepByStep: `1. SET INDUKSI: Guru mempamerkan modul visual KIM-22 di hadapan kelas untuk menarik minat fokus utama murid.\n2. LANGKAH 1 (KONKRIT): Murid menyusun alatan fizikal/digital kit mengikut nilai arahan soalan.\n3. LANGKAH 2 (PIKTORIAL): Murid melakar atau memotong visual di papan putih mini bagi menterjemah konsep matematik.\n4. LANGKAH 3 (ABSTRAK): Murid menulis simbol angka penuh berserta jawapan akhir.\n5. PENUTUP: Guru memberikan maklum balas positif dan menampal bintang kejayaan pada carta rekod.`
+                });
+            }
+            return activities;
+        }
+
+        // Programmatic Visual-Driven Quiz Database (10 Sets x 10 Questions = 100 Questions per Skill)
+        function generateQuizQuestionsForSet(skillId, setId) {
+            const questions = [];
+            const emojis = ["🍎", "🏀", "🚗", "⭐", "🐱", "🚀", "🥦", "🍦", "🍪", "🎈"];
+            const activeEmoji = emojis[setId % emojis.length];
+
+            for (let q = 1; q <= 10; q++) {
+                let questionText = `Selesaikan tugasan berikut untuk menguasai Kemahiran ${skillId}:`;
+                let visualType = "count"; // count, comparison_size, comparison_quantity, text
+                let visualData = {};
+                let choices = [];
+                let correctIndex = 0;
+
+                // Customizable templates per skill
+                if (skillId === 1) { // Pra Nombor (Visual Comparison)
+                    if (q % 2 === 0) { // Size Comparison (Besar vs Kecil)
+                        questionText = "Klik pada bentuk bintang yang paling BESAR!";
+                        visualType = "comparison_size";
+                        visualData = { item: "⭐" };
+                        choices = ["Bintang Kiri", "Bintang Kanan"];
+                        correctIndex = 1; // Right is bigger
+                    } else { // Quantity Comparison (Banyak vs Sedikit)
+                        questionText = "Klik pada petak yang mempunyai lebih BANYAK objek!";
+                        visualType = "comparison_quantity";
+                        visualData = { item: activeEmoji, leftCount: 2, rightCount: 9 };
+                        choices = ["Kotak Kiri", "Kotak Kanan"];
+                        correctIndex = 1; // Right is many
+                    }
+                } else if (skillId === 2) { // Konsep Nombor
+                    if (q % 2 === 0) {
+                        questionText = "Manakah petak yang mengandungi jumlah objek PALING SEDIKIT?";
+                        visualType = "comparison_quantity";
+                        visualData = { item: "🍎", leftCount: 8, rightCount: 2 };
+                        choices = ["Kotak Kiri", "Kotak Kanan"];
+                        correctIndex = 1; // Right is few
+                    } else {
+                        questionText = "Kenal pasti kotak yang mempunyai lebih BANYAK item!";
+                        visualType = "comparison_quantity";
+                        visualData = { item: "🚗", leftCount: 11, rightCount: 4 };
+                        choices = ["Kotak Kiri", "Kotak Kanan"];
+                        correctIndex = 0; // Left is many
+                    }
+                } else if (skillId === 5) { // Operasi Tambah Lingkungan 10
+                    const num1 = (q % 4) + 1;
+                    const num2 = (q % 3) + 1;
+                    questionText = `Kira jumlah keseluruhan: ${num1} + ${num2} = ____`;
+                    visualType = "arithmetic_add";
+                    visualData = { item: activeEmoji, count1: num1, count2: num2 };
+                    const sum = num1 + num2;
+                    choices = [sum.toString(), (sum + 2).toString(), (sum - 1).toString()].sort();
+                    correctIndex = choices.indexOf(sum.toString());
+                } else if (skillId === 6) { // Operasi Tolak Lingkungan 10
+                    const num1 = (q % 5) + 5;
+                    const num2 = (q % 4) + 1;
+                    questionText = `Tolak dan cari baki: ${num1} - ${num2} = ____`;
+                    visualType = "arithmetic_sub";
+                    visualData = { item: activeEmoji, count1: num1, subtractCount: num2 };
+                    const baki = num1 - num2;
+                    choices = [baki.toString(), (baki + 1).toString(), (baki + 3).toString()].sort();
+                    correctIndex = choices.indexOf(baki.toString());
+                } else { // Standard Counting or Arithmetic Fallbacks
+                    const baseCount = (skillId * 2) + q;
+                    questionText = `Berapakah jumlah bilangan objek di bawah?`;
+                    visualType = "count_only";
+                    visualData = { item: activeEmoji, count: baseCount };
+                    choices = [baseCount.toString(), (baseCount + 3).toString(), (baseCount - 2).toString()].sort();
+                    correctIndex = choices.indexOf(baseCount.toString());
+                }
+
+                questions.push({
+                    question: questionText,
+                    visualType: visualType,
+                    visualData: visualData,
+                    options: choices,
+                    correct: correctIndex
+                });
+            }
+            return questions;
+        }
+
+        // Default Initial Dataset
+        let students = [
+            { id: 1, name: "Ahmad Danish Bin Razak", mykid: "160205-02-0453", class: "2 Amanah", mastery: [1, 2], photo: "" },
+            { id: 2, name: "Nur Batrisyia Damia", mykid: "150812-08-0112", class: "3 Amanah", mastery: [1, 2, 3], photo: "" },
+            { id: 3, name: "Farish Irfan Bin Hakim", mykid: "141203-02-0199", class: "4 Amanah", mastery: [1, 2, 3, 4, 5], photo: "" },
+            { id: 4, name: "Siti Sarah binti Kamal", mykid: "130421-14-0678", class: "5 Amanah", mastery: [1, 2, 3, 4, 5, 6, 7], photo: "" }
+        ];
+        let activeStudentId = 1;
+        let activeSkillId = 1;
+        let activeRphIndex = 1; // 1 to 10
+        let activeQuizSetId = 1; // 1 to 10
+        let quizQuestions = [];
+        let quizCurrentIndex = 0;
+        let quizCorrectAnswers = 0;
+        let activeCategoryFilter = "all";
+
+        // Signature state names
+        let signatureNames = {
+            guru: "Cikgu Aminah Binti Ahmad",
+            ibubapa: "Encik Razak Bin Ibrahim",
+            gb: "Tuan Haji Ismail Bin Salleh"
+        };
+
+        // Local Storage Sync
+        function syncLocalStorage() {
+            const saved = localStorage.getItem("kim22_mega_students");
+            if (saved) {
+                students = JSON.parse(saved);
+            }
+            // Safeguard all students
+            students.forEach(s => {
+                if (!s.mastery) s.mastery = [];
+                if (!s.mykid) s.mykid = "";
+                if (!s.photo) s.photo = "";
+            });
+            
+            // Signature names load
+            const savedSigs = localStorage.getItem("kim22_sig_names");
+            if (savedSigs) {
+                signatureNames = JSON.parse(savedSigs);
+            }
+
+            // Default current date
+            const today = new Date().toISOString().split('T')[0];
+            const dateInput = document.getElementById("rph-date-input");
+            if (dateInput) dateInput.value = today;
+        }
+
+        function writeLocalStorage() {
+            localStorage.setItem("kim22_mega_students", JSON.stringify(students));
+        }
+
+        // Initialize App
+        window.onload = function() {
+            syncLocalStorage();
+            populateStudentSelector();
+            renderSkillsList();
+            updateProgressMetrics();
+            initRphTab();
+            initQuizTab();
+            initSandboxTenframe();
+            initSignaturesAndCanvases();
+            loadSignatureInputs();
+        };
+
+        // Selectors and Dropdowns
+        function populateStudentSelector() {
+            const select = document.getElementById("student-selector");
+            if (!select) return;
+            select.innerHTML = "";
+            students.forEach(s => {
+                const opt = document.createElement("option");
+                opt.value = s.id;
+                opt.innerText = `${s.name} (${s.class})`;
+                if (s.id === activeStudentId) opt.selected = true;
+                select.appendChild(opt);
+            });
+        }
+
+        function changeActiveStudent() {
+            const select = document.getElementById("student-selector");
+            if (!select) return;
+            activeStudentId = parseInt(select.value);
+            updateProgressMetrics();
+            renderSkillsList();
+            initRphTab();
+            initQuizTab();
+            
+            // Reload specific student info on performance card
+            const currentStd = getActiveStudent();
+            const photoPreview = document.getElementById("student-photo-preview");
+            if (photoPreview) {
+                photoPreview.src = currentStd.photo || "https://placehold.co/120x120/0f766e/ffffff?text=Murid";
+            }
+            renderScorecard();
+            renderClassMasteryDashboard();
+            showToast("Profil Murid", "Berjaya menukar profil murid aktif.");
+        }
+
+        function getActiveStudent() {
+            return students.find(s => s.id === activeStudentId) || students[0];
+        }
+
+        // Tab Handling
+        function switchTab(tabName) {
+            document.querySelectorAll(".tab-panel").forEach(p => p.classList.add("hidden"));
+            document.querySelectorAll(".main-tab").forEach(t => {
+                t.classList.remove("active", "bg-teal-50", "text-teal-700");
+                t.classList.add("text-slate-600", "hover:bg-slate-50");
+            });
+
+            const panel = document.getElementById(`tab-${tabName}`);
+            if (panel) panel.classList.remove("hidden");
+            
+            const btn = document.getElementById(`tab-${tabName}-btn`);
+            if (btn) {
+                btn.classList.add("active", "bg-teal-50", "text-teal-700");
+                btn.classList.remove("text-slate-600", "hover:bg-slate-50");
+            }
+
+            if (tabName === "rekod") {
+                renderScorecard();
+                renderClassMasteryDashboard();
+            }
+            if (tabName === "panduan") updateLiveRphView();
+        }
+
+        // RPH Tab Initialization
+        function initRphTab() {
+            const skill = skillsMetadata.find(s => s.id === activeSkillId);
+            if (!skill) return;
+
+            // Generate RPH selector buttons
+            const selectorContainer = document.getElementById("rph-activity-selector-container");
+            if (selectorContainer) {
+                selectorContainer.innerHTML = "";
+                const rphActivities = generateRphActivities(skill.id);
+
+                rphActivities.forEach(act => {
+                    const btn = document.createElement("button");
+                    const isActive = act.number === activeRphIndex;
+                    btn.className = `w-12 h-12 rounded-2xl font-bold font-friendly text-base transition-all border ${
+                        isActive 
+                            ? "bg-teal-600 text-white border-teal-700 shadow-md" 
+                            : "bg-slate-100 text-slate-700 border-slate-200 hover:bg-slate-200"
+                    }`;
+                    btn.innerText = act.number;
+                    btn.onclick = () => selectRphActivity(act.number);
+                    selectorContainer.appendChild(btn);
+                });
+            }
+
+            updateLiveRphView();
+        }
+
+        function selectRphActivity(idx) {
+            activeRphIndex = idx;
+            initRphTab();
+        }
+
+        function updateLiveRphView() {
+            const skill = skillsMetadata.find(s => s.id === activeSkillId);
+            if (!skill) return;
+
+            const rphActivities = generateRphActivities(skill.id);
+            const activeAct = rphActivities[activeRphIndex - 1];
+
+            const dayEl = document.getElementById("rph-day-select");
+            const dateEl = document.getElementById("rph-date-input");
+            const timeEl = document.getElementById("rph-time-select");
+            const classEl = document.getElementById("rph-class-select");
+            const achievedEl = document.getElementById("rph-achieved-input");
+            const totalEl = document.getElementById("rph-total-input");
+            const delayEl = document.getElementById("rph-delay-reason");
+
+            const day = dayEl ? dayEl.value : "Isnin";
+            const rawDate = dateEl ? dateEl.value : "";
+            const time = timeEl ? timeEl.value : "7.40 - 8.10";
+            const selectedClass = classEl ? classEl.value : "2 Amanah";
+            const achieved = achievedEl ? parseInt(achievedEl.value) || 0 : 3;
+            const total = totalEl ? parseInt(totalEl.value) || 1 : 4;
+            const delayReason = delayEl ? delayEl.value : "none";
+
+            // Format Tarikh (DD/MM/YYYY)
+            let formattedDate = "-";
+            if (rawDate) {
+                const parts = rawDate.split("-");
+                if (parts.length === 3) {
+                    formattedDate = `${parts[2]}/${parts[1]}/${parts[0]}`;
+                }
+            }
+
+            const liveDay = document.getElementById("live-rph-day");
+            const liveDate = document.getElementById("live-rph-date");
+            const liveTime = document.getElementById("live-rph-time");
+            const liveClass = document.getElementById("live-rph-class");
+            const liveSkill = document.getElementById("live-rph-skill-info");
+            const liveObjective = document.getElementById("live-rph-objective");
+            const liveBbm = document.getElementById("live-rph-bbm");
+            const liveSteps = document.getElementById("live-rph-steps");
+            const liveReflection = document.getElementById("live-rph-reflection");
+
+            if (liveDay) liveDay.innerText = day;
+            if (liveDate) liveDate.innerText = formattedDate;
+            if (liveTime) liveTime.innerText = `${time} Pagi`;
+            if (liveClass) liveClass.innerText = selectedClass;
+            if (liveSkill) liveSkill.innerText = `KEMAHIRAN ${skill.id}: ${skill.title}`;
+            if (liveObjective) liveObjective.innerText = activeAct.rphObjective;
+            if (liveBbm) liveBbm.innerText = activeAct.bbm;
+            if (liveSteps) liveSteps.innerText = activeAct.stepByStep;
+
+            // Reflection Builder
+            let reflectionText = "";
+            if (delayReason === "none") {
+                reflectionText = `PdPc hari ini berjalan lancar. Seramai ${achieved}/${total} orang murid berjaya menguasai objektif pembelajaran dan diberi aktiviti pengukuhan. Murid yang belum menguasai diberi bimbingan susulan sewaktu stesen manipulatif.`;
+            } else {
+                let reasonStr = "";
+                if (delayReason === "cuti") reasonStr = "Cuti Peristiwa / Cuti Umum";
+                if (delayReason === "mesyuarat") reasonStr = "Mesyuarat / Kursus Guru";
+                if (delayReason === "program") reasonStr = "Program / Aktiviti Sekolah";
+                if (delayReason === "sakit") reasonStr = "Murid Terlibat Saringan Kesihatan";
+
+                reflectionText = `PdPc ditangguhkan kerana: [${reasonStr}]. Aktiviti pembelajaran fasa CPA di bawah tajuk [${skill.title}] ini akan dibawa ke tarikh pelaksanaan seterusnya.`;
+            }
+
+            if (liveReflection) liveReflection.innerText = reflectionText;
+
+            // Update Media BBM Metadata
+            const bbmTitle = document.getElementById("active-skill-video-title");
+            if (bbmTitle) bbmTitle.innerText = `BBM K${skill.id} (Video YouTube & Kuiz)`;
+        }
+
+        // DELIMa & Google Classroom Integrations
+        function shareToGoogleClassroom() {
+            const skill = skillsMetadata.find(s => s.id === activeSkillId);
+            const classSelect = document.getElementById("rph-class-select");
+            const selectedClass = classSelect ? classSelect.value : "Kelas Pemulihan";
+            
+            const shareTitle = encodeURIComponent(`Bahan Pembelajaran KIM-22 (Kemahiran ${skill.id}: ${skill.title}) untuk ${selectedClass}`);
+            const appUrl = encodeURIComponent(window.location.href);
+            
+            // Generate standard Google Classroom share link
+            const shareUrl = `https://classroom.google.com/share?url=${appUrl}&title=${shareTitle}`;
+            window.open(shareUrl, "_blank");
+            showToast("Perkongsian Classroom", "Membuka modul perkongsian Google Classroom...");
+        }
+
+        function simulateDelimaLogin() {
+            const authBtn = document.getElementById("delima-auth-btn");
+            if (authBtn.classList.contains("authenticated")) {
+                authBtn.className = "bg-teal-700 hover:bg-teal-800 text-white font-bold font-friendly text-[10px] p-2 rounded-xl transition-all flex items-center justify-center gap-1 shadow-sm";
+                authBtn.innerHTML = `<i class="fa-solid fa-cloud-arrow-up"></i> Hub DELIMa`;
+                authBtn.classList.remove("authenticated");
+                showToast("DELIMa", "Berjaya log keluar dari akaun DELIMa.");
+            } else {
+                // Simulate MOE Delima email login dialog
+                const delimaEmail = prompt("Sila masukkan e-mel DELIMa KPM anda (@moe-dl.edu.my):", "guru.kpm@moe-dl.edu.my");
+                if (delimaEmail && delimaEmail.includes("@moe-dl.edu.my")) {
+                    authBtn.className = "bg-emerald-600 hover:bg-emerald-700 text-white font-bold font-friendly text-[10px] p-2 rounded-xl transition-all flex items-center justify-center gap-1 shadow-sm authenticated";
+                    authBtn.innerHTML = `<i class="fa-solid fa-circle-check"></i> @moe-dl.edu.my`;
+                    showToast("DELIMa Berjaya!", `Selamat Datang, ${delimaEmail.split('@')[0]}. Hub DELIMa disegerakkan.`);
+                } else if (delimaEmail) {
+                    showToast("Ralat DELIMa", "Sila gunakan e-mel KPM DELIMa yang sah (@moe-dl.edu.my).");
+                }
+            }
+        }
+
+        function launchDigitalBbmVideo() {
+            const skill = skillsMetadata.find(s => s.id === activeSkillId);
+            const mediaBox = document.getElementById("media-preview-box");
+            const iframeContainer = document.getElementById("video-iframe-container");
+
+            if (mediaBox && iframeContainer && skill) {
+                mediaBox.classList.remove("hidden");
+                // Embed responsive youtube link safely
+                iframeContainer.innerHTML = `
+                    <iframe class="w-full h-full" src="https://www.youtube.com/embed/${skill.ytId}?autoplay=1" title="YouTube video player" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>
+                `;
+                showToast("Pemain Video", `Memuatkan video Pembelajaran bagi Kemahiran ${skill.id}.`);
+            }
+        }
+
+        function launchDigitalBbmQuiz() {
+            const skill = skillsMetadata.find(s => s.id === activeSkillId);
+            if (skill && skill.quizUrl) {
+                window.open(skill.quizUrl, "_blank");
+                showToast("Kuiz Luaran", `Melancarkan kuiz pengukuhan Wayground/Quizizz.`);
+            }
+        }
+
+        function closeMediaPreviewBox() {
+            const mediaBox = document.getElementById("media-preview-box");
+            const iframeContainer = document.getElementById("video-iframe-container");
+            if (mediaBox) mediaBox.classList.add("hidden");
+            if (iframeContainer) iframeContainer.innerHTML = "";
+        }
+
+        function printActiveRphSheet() {
+            window.print();
+        }
+
+        function downloadRphAsPDF() {
+            const printArea = document.getElementById("rph-print-area");
+            if (!printArea) return;
+            const opt = {
+                margin:       10,
+                filename:     `RPH_KIM-22_K${activeSkillId}_Set${activeRphIndex}.pdf`,
+                image:        { type: 'jpeg', quality: 0.98 },
+                html2canvas:  { scale: 2 },
+                jsPDF:        { unit: 'mm', format: 'a4', orientation: 'portrait' }
+            };
+            html2pdf().set(opt).from(printArea).save();
+        }
+
+        // Tab 2: Interactive Quiz Logic (10 Sets x 10 Questions)
+        function initQuizTab() {
+            const skill = skillsMetadata.find(s => s.id === activeSkillId);
+            if (!skill) return;
+
+            const student = getActiveStudent();
+            const studentNameDisplay = document.getElementById("display-active-student-name");
+            if (studentNameDisplay) {
+                studentNameDisplay.innerText = student ? student.name : "N/A";
+            }
+
+            const badge = document.getElementById("quiz-header-badge");
+            const title = document.getElementById("quiz-header-title");
+            if (badge) badge.innerText = `KEMAHIRAN ${skill.id}`;
+            if (title) title.innerText = skill.title;
+
+            // Populate set selector
+            const select = document.getElementById("quiz-set-selector");
+            if (select) {
+                select.innerHTML = "";
+                for (let i = 1; i <= 10; i++) {
+                    const opt = document.createElement("option");
+                    opt.value = i;
+                    opt.innerText = `Set ${i}: Pengukuhan Asas ${i}`;
+                    if (i === activeQuizSetId) opt.selected = true;
+                    select.appendChild(opt);
+                }
+            }
+
+            // Load Quiz Set Questions
+            quizQuestions = generateQuizQuestionsForSet(skill.id, activeQuizSetId);
+            quizCurrentIndex = 0;
+            quizCorrectAnswers = 0;
+            updateMasteryToggleButtonUI();
+            renderActiveQuestion();
+        }
+
+        function changeActiveQuizSet() {
+            const select = document.getElementById("quiz-set-selector");
+            if (!select) return;
+            activeQuizSetId = parseInt(select.value);
+            initQuizTab();
+        }
+
+        function renderActiveQuestion() {
+            const qIndicator = document.getElementById("quiz-question-number-indicator");
+            const qText = document.getElementById("display-quiz-question-text");
+            const scoreVal = document.getElementById("quiz-score-val");
+            const optionsContainer = document.getElementById("quiz-options-container");
+            const visualPanel = document.getElementById("quiz-visual-panel");
+
+            if (scoreVal) scoreVal.innerText = quizCorrectAnswers;
+
+            if (quizCurrentIndex >= 10) {
+                renderQuizEndState();
+                return;
+            }
+
+            const activeQ = quizQuestions[quizCurrentIndex];
+            if (qIndicator) qIndicator.innerText = `SOALAN ${quizCurrentIndex + 1} DARI 10`;
+            if (qText) qText.innerText = activeQ.question;
+
+            // Render Visual Elements Dynamically
+            if (visualPanel) {
+                visualPanel.innerHTML = "";
+                if (activeQ.visualType === "comparison_size") {
+                    // Kad Kiri (Kecil)
+                    const cardLeft = document.createElement("div");
+                    cardLeft.className = "p-6 bg-white/5 hover:bg-white/15 border-2 border-dashed border-white/20 hover:border-teal-400 rounded-3xl cursor-pointer transition-all duration-200 flex items-center justify-center min-w-[140px] min-h-[140px] transform hover:scale-105 active:scale-95 shadow-md";
+                    cardLeft.onclick = () => checkSelectedQuizAnswer(0);
+
+                    const itemSmall = document.createElement("div");
+                    itemSmall.style.fontSize = "32px";
+                    itemSmall.className = "drop-shadow-md select-none";
+                    itemSmall.innerText = activeQ.visualData.item;
+                    cardLeft.appendChild(itemSmall);
+                    
+                    // Kad Kanan (Besar)
+                    const cardRight = document.createElement("div");
+                    cardRight.className = "p-6 bg-white/5 hover:bg-white/15 border-2 border-dashed border-white/20 hover:border-teal-400 rounded-3xl cursor-pointer transition-all duration-200 flex items-center justify-center min-w-[140px] min-h-[140px] transform hover:scale-105 active:scale-95 shadow-md";
+                    cardRight.onclick = () => checkSelectedQuizAnswer(1);
+
+                    const itemLarge = document.createElement("div");
+                    itemLarge.style.fontSize = "96px";
+                    itemLarge.className = "drop-shadow-md select-none";
+                    itemLarge.innerText = activeQ.visualData.item;
+                    cardRight.appendChild(itemLarge);
+
+                    visualPanel.appendChild(cardLeft);
+                    visualPanel.appendChild(cardRight);
+                } else if (activeQ.visualType === "comparison_quantity") {
+                    // Kotak Kiri (Banyak/Sedikit)
+                    const leftBox = document.createElement("div");
+                    leftBox.className = "p-6 bg-white/5 hover:bg-white/15 border-2 border-dashed border-white/20 hover:border-teal-400 rounded-3xl cursor-pointer transition-all duration-200 flex flex-wrap gap-1.5 max-w-[200px] min-w-[140px] min-h-[140px] justify-center items-center transform hover:scale-105 active:scale-95 shadow-md";
+                    leftBox.onclick = () => checkSelectedQuizAnswer(0);
+
+                    for (let i = 0; i < activeQ.visualData.leftCount; i++) {
+                        const span = document.createElement("span");
+                        span.className = "text-xl select-none";
+                        span.innerText = activeQ.visualData.item;
+                        leftBox.appendChild(span);
+                    }
+
+                    // Kotak Kanan (Banyak/Sedikit)
+                    const rightBox = document.createElement("div");
+                    rightBox.className = "p-6 bg-white/5 hover:bg-white/15 border-2 border-dashed border-white/20 hover:border-teal-400 rounded-3xl cursor-pointer transition-all duration-200 flex flex-wrap gap-1.5 max-w-[200px] min-w-[140px] min-h-[140px] justify-center items-center transform hover:scale-105 active:scale-95 shadow-md";
+                    rightBox.onclick = () => checkSelectedQuizAnswer(1);
+
+                    for (let i = 0; i < activeQ.visualData.rightCount; i++) {
+                        const span = document.createElement("span");
+                        span.className = "text-xl select-none";
+                        span.innerText = activeQ.visualData.item;
+                        rightBox.appendChild(span);
+                    }
+
+                    visualPanel.appendChild(leftBox);
+                    visualPanel.appendChild(rightBox);
+                } else if (activeQ.visualType === "arithmetic_add") {
+                    const leftBox = document.createElement("div");
+                    leftBox.className = "flex gap-1";
+                    for (let i = 0; i < activeQ.visualData.count1; i++) {
+                        const span = document.createElement("span");
+                        span.className = "text-4xl";
+                        span.innerText = activeQ.visualData.item;
+                        leftBox.appendChild(span);
+                    }
+
+                    const plusSign = document.createElement("span");
+                    plusSign.className = "text-3xl font-extrabold text-teal-400 self-center mx-2";
+                    plusSign.innerText = "+";
+
+                    const rightBox = document.createElement("div");
+                    rightBox.className = "flex gap-1";
+                    for (let i = 0; i < activeQ.visualData.count2; i++) {
+                        const span = document.createElement("span");
+                        span.className = "text-4xl";
+                        span.innerText = activeQ.visualData.item;
+                        rightBox.appendChild(span);
+                    }
+
+                    visualPanel.appendChild(leftBox);
+                    visualPanel.appendChild(plusSign);
+                    visualPanel.appendChild(rightBox);
+                } else if (activeQ.visualType === "arithmetic_sub") {
+                    const container = document.createElement("div");
+                    container.className = "flex flex-wrap gap-1.5 justify-center";
+                    for (let i = 0; i < activeQ.visualData.count1; i++) {
+                        const span = document.createElement("span");
+                        span.className = `text-4xl relative ${i >= (activeQ.visualData.count1 - activeQ.visualData.subtractCount) ? 'opacity-40 line-through decoration-red-500 decoration-4' : ''}`;
+                        span.innerText = activeQ.visualData.item;
+                        container.appendChild(span);
+                    }
+                    visualPanel.appendChild(container);
+                } else if (activeQ.visualType === "count_only") {
+                    const container = document.createElement("div");
+                    container.className = "flex flex-wrap gap-2 max-w-sm justify-center";
+                    for (let i = 0; i < activeQ.visualData.count; i++) {
+                        const span = document.createElement("span");
+                        span.className = "text-3xl";
+                        span.innerText = activeQ.visualData.item;
+                        container.appendChild(span);
+                    }
+                    visualPanel.appendChild(container);
+                }
+            }
+
+            // Options Choice Buttons
+            if (optionsContainer) {
+                optionsContainer.innerHTML = "";
+                if (activeQ.visualType === "comparison_size" || activeQ.visualType === "comparison_quantity") {
+                    optionsContainer.innerHTML = `
+                        <div class="col-span-1 sm:col-span-2 text-center py-4 bg-teal-900/40 rounded-2xl border border-teal-500/20 animate-pulse">
+                            <span class="text-lg font-bold font-friendly text-teal-300">
+                                <i class="fa-solid fa-hand-pointer mr-2"></i> Klik terus pada gambar pilihan di atas!
+                            </span>
+                        </div>
+                    `;
+                } else {
+                    activeQ.options.forEach((opt, idx) => {
+                        const btn = document.createElement("button");
+                        btn.className = "bg-white/10 hover:bg-white/25 border border-white/10 text-white font-extrabold font-friendly text-xl py-4 px-6 rounded-2xl transition-all shadow hover:shadow-lg active:scale-95 flex justify-between items-center";
+                        btn.onclick = () => checkSelectedQuizAnswer(idx);
+                        btn.innerHTML = `
+                            <span>${opt}</span>
+                            <i class="fa-solid fa-chevron-right text-teal-400 text-sm"></i>
+                        `;
+                        optionsContainer.appendChild(btn);
+                    });
+                }
+            }
+        }
+
+        function checkSelectedQuizAnswer(idx) {
+            const activeQ = quizQuestions[quizCurrentIndex];
+            if (idx === activeQ.correct) {
+                quizCorrectAnswers++;
+                showToast("Syabas!", "Jawapan anda adalah betul!");
+                triggerSuccessVisualAnimation();
+            } else {
+                showToast("Cuba Lagi", "Jawapan kurang tepat. Anda boleh cuba semula!");
+            }
+
+            quizCurrentIndex++;
+            setTimeout(() => {
+                renderActiveQuestion();
+            }, 800);
+        }
+
+        function triggerSuccessVisualAnimation() {
+            const visualPanel = document.getElementById("quiz-visual-panel");
+            if (visualPanel) {
+                visualPanel.classList.add("correct-pop");
+                setTimeout(() => {
+                    visualPanel.classList.remove("correct-pop");
+                }, 500);
+            }
+        }
+
+        function renderQuizEndState() {
+            const qIndicator = document.getElementById("quiz-question-number-indicator");
+            const qText = document.getElementById("display-quiz-question-text");
+            const optionsContainer = document.getElementById("quiz-options-container");
+            const visualPanel = document.getElementById("quiz-visual-panel");
+
+            const student = getActiveStudent();
+            if (student) {
+                // Auto-mastery threshold: 8/10
+                if (quizCorrectAnswers >= 8) {
+                    if (!student.mastery.includes(activeSkillId)) {
+                        student.mastery.push(activeSkillId);
+                        showToast("Tahniah!", `${student.name} berjaya menguasai Kemahiran ${activeSkillId} secara automatik!`);
+                    }
+                }
+                writeLocalStorage();
+                updateProgressMetrics();
+                renderSkillsList();
+            }
+
+            if (qIndicator) qIndicator.innerText = "Selesai!";
+            if (qText) qText.innerText = `Tahniah ${student ? student.name : ""}! Selesai Set ${activeQuizSetId}. Skor: ${quizCorrectAnswers}/10!`;
+            
+            if (visualPanel) {
+                visualPanel.innerHTML = `
+                    <div class="text-center space-y-2">
+                        <i class="fa-solid fa-trophy text-7xl text-yellow-300"></i>
+                        <p class="text-sm font-bold text-teal-300 font-friendly">Rekod keputusan disimpan untuk murid aktif.</p>
+                    </div>
+                `;
+            }
+
+            if (optionsContainer) {
+                optionsContainer.innerHTML = `
+                    <button onclick="initQuizTab()" class="col-span-2 bg-yellow-400 hover:bg-yellow-300 text-slate-900 font-extrabold font-friendly text-lg py-4 rounded-2xl shadow transition-all flex justify-center items-center gap-2">
+                        <i class="fa-solid fa-rotate-left"></i> Ulang Semula Set ${activeQuizSetId}
+                    </button>
+                `;
+            }
+        }
+
+        // Active Skill Mastery Toggle Actions
+        function toggleActiveSkillMastery() {
+            const student = getActiveStudent();
+            if (!student) return;
+
+            const index = student.mastery.indexOf(activeSkillId);
+            if (index > -1) {
+                student.mastery.splice(index, 1);
+                showToast("Sistem", `Kemahiran ditanda belum dikuasai.`);
+            } else {
+                student.mastery.push(activeSkillId);
+                showToast("Tahniah!", `Kemahiran berjaya dikuasai!`);
+            }
+
+            writeLocalStorage();
+            updateProgressMetrics();
+            renderSkillsList();
+            updateMasteryToggleButtonUI();
+        }
+
+        function toggleActiveSkillMasteryFromID(skillId) {
+            const student = getActiveStudent();
+            if (!student) return;
+
+            const index = student.mastery.indexOf(skillId);
+            if (index > -1) {
+                student.mastery.splice(index, 1);
+            } else {
+                student.mastery.push(skillId);
+            }
+
+            writeLocalStorage();
+            updateProgressMetrics();
+            renderSkillsList();
+            renderScorecard();
+            renderClassMasteryDashboard();
+        }
+
+        function updateMasteryToggleButtonUI() {
+            const student = getActiveStudent();
+            const isMastered = student ? student.mastery.includes(activeSkillId) : false;
+            
+            const btn = document.getElementById("quick-mastery-toggle-btn");
+            if (btn) {
+                if (isMastered) {
+                    btn.className = "w-full bg-emerald-500 hover:bg-emerald-600 text-white font-bold font-friendly py-3 px-4 rounded-2xl transition-all shadow flex items-center justify-center gap-2 text-sm";
+                    btn.innerHTML = `<i class="fa-solid fa-square-check text-lg"></i> Dikuasai`;
+                } else {
+                    btn.className = "w-full bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold font-friendly py-3 px-4 rounded-2xl transition-all shadow-sm flex items-center justify-center gap-2 text-sm";
+                    btn.innerHTML = `<i class="fa-regular fa-square text-lg"></i> Belum Dikuasai`;
+                }
+            }
+        }
+
+        function goToNextSkill() {
+            if (activeSkillId < 22) {
+                selectSkill(activeSkillId + 1);
+            } else {
+                showToast("Selesai", "Anda telah sampai ke modul kemahiran terakhir.");
+            }
+        }
+
+        // Skill Navigator Rendering & Controls
+        function renderSkillsList() {
+            const container = document.getElementById("skills-list");
+            if (!container) return;
+            container.innerHTML = "";
+            const student = getActiveStudent();
+            const searchEl = document.getElementById("search-skill");
+            const searchVal = searchEl ? searchEl.value.toLowerCase() : "";
+
+            skillsMetadata.forEach(skill => {
+                if (activeCategoryFilter !== "all" && skill.category !== activeCategoryFilter) return;
+                if (searchVal && !skill.title.toLowerCase().includes(searchVal)) return;
+
+                const isMastered = student ? student.mastery.includes(skill.id) : false;
+                const isActive = skill.id === activeSkillId;
+
+                const btn = document.createElement("button");
+                btn.className = `w-full text-left p-3.5 rounded-2xl border transition-all flex justify-between items-center gap-2 ${
+                    isActive 
+                        ? "border-teal-500 bg-teal-50/60 shadow-sm" 
+                        : "border-slate-100 hover:bg-slate-50 bg-white"
+                }`;
+                btn.onclick = () => selectSkill(skill.id);
+
+                btn.innerHTML = `
+                    <div class="space-y-0.5">
+                        <span class="text-[9px] uppercase font-bold text-slate-400 block">KEMAHIRAN ${skill.id}</span>
+                        <strong class="text-sm font-friendly text-slate-800 block">${skill.title}</strong>
+                        <span class="text-[9px] bg-slate-100 text-slate-500 px-2 py-0.5 rounded font-semibold">${skill.categoryLabel}</span>
+                    </div>
+                    <div class="shrink-0">
+                        ${isMastered 
+                            ? `<i class="fa-solid fa-circle-check text-emerald-500 text-xl"></i>` 
+                            : `<div class="w-5 h-5 rounded-full border-2 border-slate-200"></div>`}
+                    </div>
+                `;
+                container.appendChild(btn);
+            });
+        }
+
+        function selectSkill(id) {
+            activeSkillId = id;
+            activeRphIndex = 1;
+            activeQuizSetId = 1;
+            renderSkillsList();
+            initRphTab();
+            initQuizTab();
+            updateProgressMetrics();
+            showToast("Kemahiran Diubah", `Sedia membimbing Kemahiran ${id}.`);
+        }
+
+        function setCategoryFilter(cat) {
+            activeCategoryFilter = cat;
+            document.querySelectorAll(".category-btn").forEach(b => {
+                b.className = "category-btn bg-slate-100 text-slate-600 hover:bg-slate-200 font-bold text-xs px-3 py-1.5 rounded-xl transition-all";
+            });
+            event.target.className = "category-btn active bg-teal-600 text-white font-bold text-xs px-3 py-1.5 rounded-xl transition-all";
+            renderSkillsList();
+        }
+
+        function filterSkills() {
+            renderSkillsList();
+        }
+
+        function updateProgressMetrics() {
+            const student = getActiveStudent();
+            if (!student) return;
+
+            const total = 22;
+            const mastered = student.mastery ? student.mastery.length : 0;
+            const percent = total > 0 ? Math.round((mastered / total) * 100) : 0;
+
+            const pctEl = document.getElementById("sidebar-progress-percent");
+            const barEl = document.getElementById("sidebar-progress-bar");
+
+            if (pctEl) pctEl.innerText = `${percent}%`;
+            if (barEl) barEl.style.width = `${percent}%`;
+
+            // Report Tab Headers
+            const repNameInput = document.getElementById("perf-input-name");
+            const repMykidInput = document.getElementById("perf-input-mykid");
+            const repClassDisplay = document.getElementById("report-student-class-display");
+            const repPercent = document.getElementById("report-student-percent-display");
+            const repSummary = document.getElementById("report-student-summary-count");
+
+            if (repNameInput) repNameInput.value = student.name;
+            if (repMykidInput) repMykidInput.value = student.mykid || "";
+            if (repClassDisplay) repClassDisplay.innerText = student.class;
+            if (repPercent) repPercent.innerText = `${percent}%`;
+            if (repSummary) repSummary.innerText = `${mastered} / ${total} Kemahiran`;
+        }
+
+        // Student Management Modal
+        function openStudentModal() {
+            const modal = document.getElementById("student-modal");
+            if (modal) modal.classList.remove("hidden");
+        }
+
+        function closeStudentModal() {
+            const modal = document.getElementById("student-modal");
+            if (modal) modal.classList.add("hidden");
+        }
+
+        function createNewStudent(event) {
+            event.preventDefault();
+            const nameEl = document.getElementById("new-student-name");
+            const mykidEl = document.getElementById("new-student-mykid");
+            const classEl = document.getElementById("new-student-class");
+
+            const name = nameEl ? nameEl.value.trim() : "";
+            const mykid = mykidEl ? mykidEl.value.trim() : "";
+            const className = classEl ? classEl.value : "2 Amanah";
+
+            if (!name) return;
+
+            const newId = students.length > 0 ? Math.max(...students.map(s => s.id)) + 1 : 1;
+            students.push({ id: newId, name, mykid, class: className, mastery: [], photo: "" });
+
+            activeStudentId = newId;
+            writeLocalStorage();
+            populateStudentSelector();
+            changeActiveStudent();
+            closeStudentModal();
+            const form = document.getElementById("new-student-form");
+            if (form) form.reset();
+        }
+
+        function triggerStudentImport() {
+            document.getElementById("import-file-input").click();
+        }
+
+        function handleStudentImport(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const imported = JSON.parse(e.target.result);
+                    if (Array.isArray(imported)) {
+                        students = imported;
+                        writeLocalStorage();
+                        populateStudentSelector();
+                        activeStudentId = students[0].id;
+                        changeActiveStudent();
+                        showToast("Sukses", "Senarai nama murid berjaya diimport.");
+                    } else {
+                        showToast("Ralat", "Format fail JSON tidak sah.");
+                    }
+                } catch(err) {
+                    showToast("Ralat", "Gagal membaca fail import.");
+                }
+            };
+            reader.readAsText(file);
+        }
+
+        function exportStudentData() {
+            const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(students, null, 2));
+            const downloadAnchor = document.createElement('a');
+            downloadAnchor.setAttribute("href", dataStr);
+            downloadAnchor.setAttribute("download", "Senarai_Murid_KIM22.json");
+            document.body.appendChild(downloadAnchor);
+            downloadAnchor.click();
+            downloadAnchor.remove();
+        }
+
+        function uploadStudentPhoto(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const student = getActiveStudent();
+                if (student) {
+                    student.photo = e.target.result;
+                    writeLocalStorage();
+                    document.getElementById("student-photo-preview").src = e.target.result;
+                    showToast("Selesai", "Gambar profil murid telah dikemas kini.");
+                }
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function updateStudentMetaFromPerformanceCard() {
+            const student = getActiveStudent();
+            if (!student) return;
+
+            const nameVal = document.getElementById("perf-input-name").value.trim();
+            const mykidVal = document.getElementById("perf-input-mykid").value.trim();
+
+            if (nameVal) {
+                student.name = nameVal;
+                student.mykid = mykidVal;
+                writeLocalStorage();
+                populateStudentSelector();
+                updateProgressMetrics();
+                renderClassMasteryDashboard();
+            }
+        }
+
+        function renderScorecard() {
+            const tbody = document.getElementById("scorecard-table-body");
+            if (!tbody) return;
+            tbody.innerHTML = "";
+            const student = getActiveStudent();
+
+            skillsMetadata.forEach(skill => {
+                const isMastered = student ? student.mastery.includes(skill.id) : false;
+                const row = document.createElement("tr");
+                row.className = "hover:bg-slate-50 transition-all border-b border-slate-100";
+
+                row.innerHTML = `
+                    <td class="p-4 text-center font-bold text-slate-800 bg-slate-50/50 w-20">K${skill.id}</td>
+                    <td class="p-4 space-y-1">
+                        <strong class="font-friendly text-base text-slate-800 block">${skill.title}</strong>
+                        <p class="text-xs text-slate-500 leading-relaxed">${skill.objective}</p>
+                    </td>
+                    <td class="p-4 text-center w-40">
+                        <button onclick="toggleActiveSkillMasteryFromID(${skill.id})" class="mx-auto w-32 py-2 px-3.5 rounded-2xl text-xs font-bold font-friendly transition-all shadow-sm flex items-center justify-center gap-1.5 ${
+                            isMastered 
+                                ? "bg-emerald-100 text-emerald-800 border border-emerald-300" 
+                                : "bg-slate-100 text-slate-500 hover:bg-slate-200 border border-slate-200"
+                        }">
+                            <i class="fa-solid ${isMastered ? "fa-circle-check" : "fa-clock"}"></i>
+                            <span>${isMastered ? "Dikuasai" : "Belum"}</span>
+                        </button>
+                    </td>
+                `;
+                tbody.appendChild(row);
+            });
+        }
+
+        function renderClassMasteryDashboard() {
+            // Render Bar Chart
+            const barContainer = document.getElementById("class-comparison-bars-container");
+            if (barContainer) {
+                barContainer.innerHTML = "";
+                students.forEach(s => {
+                    const total = 22;
+                    const masteredCount = s.mastery ? s.mastery.length : 0;
+                    const pct = Math.round((masteredCount / total) * 100);
+
+                    const row = document.createElement("div");
+                    row.className = "space-y-1";
+                    row.innerHTML = `
+                        <div class="flex justify-between items-center text-xs font-bold">
+                            <span class="text-slate-800 font-friendly">${s.name} (${s.class})</span>
+                            <span class="text-teal-700">${pct}% (${masteredCount}/22)</span>
+                        </div>
+                        <div class="w-full bg-slate-200 h-4 rounded-full overflow-hidden shadow-inner flex">
+                            <div class="bg-gradient-to-r from-teal-500 to-emerald-600 h-full rounded-full transition-all duration-300" style="width: ${pct}%"></div>
+                        </div>
+                    `;
+                    barContainer.appendChild(row);
+                });
+            }
+
+            // Render Mastery Grid Cross-Table Matrix (Klasifikasi Murid)
+            const matrixHeader = document.getElementById("matrix-header-row");
+            const matrixBody = document.getElementById("matrix-body-rows");
+
+            if (matrixHeader && matrixBody) {
+                // Headers
+                matrixHeader.innerHTML = `<th class="p-3 sticky left-0 bg-slate-100 z-20 min-w-[150px] border-r">Nama Pelajar</th>`;
+                for (let k = 1; k <= 22; k++) {
+                    matrixHeader.innerHTML += `<th class="p-2 text-center font-friendly font-bold min-w-[40px]" title="Kemahiran ${k}">K${k}</th>`;
+                }
+
+                // Body Rows
+                matrixBody.innerHTML = "";
+                students.forEach(s => {
+                    const tr = document.createElement("tr");
+                    tr.className = "hover:bg-slate-50 transition-all border-b border-slate-100";
+                    
+                    let cells = `<td class="p-3 font-semibold text-slate-800 sticky left-0 bg-white z-10 border-r shadow-sm">${s.name}</td>`;
+                    for (let k = 1; k <= 22; k++) {
+                        const isMastered = s.mastery.includes(k);
+                        cells += `
+                            <td class="p-2 text-center">
+                                <div class="w-6 h-6 rounded-full mx-auto flex items-center justify-center font-bold text-[10px] ${
+                                    isMastered 
+                                        ? "bg-emerald-500 text-white shadow-sm" 
+                                        : "bg-slate-100 text-slate-300"
+                                }">
+                                    ${k}
+                                </div>
+                            </td>
+                        `;
+                    }
+                    tr.innerHTML = cells;
+                    matrixBody.appendChild(tr);
+                });
+            }
+        }
+
+        function downloadPerformanceCardAsPDF() {
+            const printArea = document.getElementById("student-performance-card");
+            if (!printArea) return;
+            const opt = {
+                margin:       10,
+                filename:     `Kad_Prestasi_KIM-22_${getActiveStudent().name}.pdf`,
+                image:        { type: 'jpeg', quality: 0.98 },
+                html2canvas:  { scale: 2 },
+                jsPDF:        { unit: 'mm', format: 'a4', orientation: 'portrait' }
+            };
+            html2pdf().set(opt).from(printArea).save();
+        }
+
+        function openResetProgressConfirmation() {
+            const student = getActiveStudent();
+            if (!student) return;
+
+            const modal = document.getElementById("confirm-modal");
+            const title = document.getElementById("confirm-title");
+            const msg = document.getElementById("confirm-message");
+
+            if (title) title.innerText = "Padam Rekod?";
+            if (msg) msg.innerText = `Padamkan semua penguasaan & skor bagi ${student.name}?`;
+            if (modal) modal.classList.remove("hidden");
+
+            const cancelBtn = document.getElementById("confirm-cancel-btn");
+            const okBtn = document.getElementById("confirm-ok-btn");
+
+            cancelBtn.onclick = function() {
+                modal.classList.add("hidden");
+            };
+
+            okBtn.onclick = function() {
+                student.mastery = [];
+                writeLocalStorage();
+                updateProgressMetrics();
+                renderScorecard();
+                renderSkillsList();
+                renderClassMasteryDashboard();
+                modal.classList.add("hidden");
+                showToast("Dibersihkan", "Semua rekod murid aktif berjaya disifarkan.");
+            };
+        }
+
+        let signatureCanvases = {};
+        function initSignaturesAndCanvases() {
+            const padTypes = ["guru", "ibubapa", "gb"];
+            padTypes.forEach(type => {
+                const canvas = document.getElementById(`signature-canvas-${type}`);
+                if (!canvas) return;
+
+                const ctx = canvas.getContext("2d");
+                let isDrawing = false;
+                ctx.strokeStyle = "#1e293b";
+                ctx.lineWidth = 2.5;
+                ctx.lineCap = "round";
+
+                // Draw listeners
+                canvas.addEventListener("mousedown", (e) => {
+                    isDrawing = true;
+                    ctx.beginPath();
+                    ctx.moveTo(e.offsetX, e.offsetY);
+                });
+
+                canvas.addEventListener("mousemove", (e) => {
+                    if (isDrawing) {
+                        ctx.lineTo(e.offsetX, e.offsetY);
+                        ctx.stroke();
+                    }
+                });
+
+                canvas.addEventListener("mouseup", () => isDrawing = false);
+                canvas.addEventListener("mouseout", () => isDrawing = false);
+
+                // Touch support
+                canvas.addEventListener("touchstart", (e) => {
+                    e.preventDefault();
+                    isDrawing = true;
+                    const rect = canvas.getBoundingClientRect();
+                    ctx.beginPath();
+                    ctx.moveTo(e.touches[0].clientX - rect.left, e.touches[0].clientY - rect.top);
+                }, { passive: false });
+
+                canvas.addEventListener("touchmove", (e) => {
+                    e.preventDefault();
+                    if (!isDrawing) return;
+                    const rect = canvas.getBoundingClientRect();
+                    ctx.lineTo(e.touches[0].clientX - rect.left, e.touches[0].clientY - rect.top);
+                    ctx.stroke();
+                }, { passive: false });
+
+                canvas.addEventListener("touchend", () => isDrawing = false);
+
+                signatureCanvases[type] = { canvas, ctx };
+            });
+        }
+
+        function clearSignatureCanvas(type) {
+            const pad = signatureCanvases[type];
+            if (pad) {
+                pad.ctx.clearRect(0, 0, pad.canvas.width, pad.canvas.height);
+            }
+        }
+
+        function toggleSignatureBlocks() {
+            const showGuru = document.getElementById("show-sig-guru").checked;
+            const showIbuBapa = document.getElementById("show-sig-ibubapa").checked;
+            const showGb = document.getElementById("show-sig-gb").checked;
+
+            document.getElementById("sig-block-guru").classList.toggle("hidden", !showGuru);
+            document.getElementById("sig-block-ibubapa").classList.toggle("hidden", !showIbuBapa);
+            document.getElementById("sig-block-gb").classList.toggle("hidden", !showGb);
+        }
+
+        // Signature Inputs Management
+        function loadSignatureInputs() {
+            const guruInput = document.getElementById("sig-name-guru");
+            const ibubapaInput = document.getElementById("sig-name-ibubapa");
+            const gbInput = document.getElementById("sig-name-gb");
+
+            if (guruInput) guruInput.value = signatureNames.guru;
+            if (ibubapaInput) ibubapaInput.value = signatureNames.ibubapa;
+            if (gbInput) gbInput.value = signatureNames.gb;
+        }
+
+        function saveSignatureNames() {
+            const guruInput = document.getElementById("sig-name-guru");
+            const ibubapaInput = document.getElementById("sig-name-ibubapa");
+            const gbInput = document.getElementById("sig-name-gb");
+
+            signatureNames.guru = guruInput ? guruInput.value : "";
+            signatureNames.ibubapa = ibubapaInput ? ibubapaInput.value : "";
+            signatureNames.gb = gbInput ? gbInput.value : "";
+
+            localStorage.setItem("kim22_sig_names", JSON.stringify(signatureNames));
+        }
+
+        // Sandbox Switch
+        function switchManipulative(manipType) {
+            document.querySelectorAll(".manip-panel").forEach(p => p.classList.add("hidden"));
+            document.querySelectorAll(".manip-tab-btn").forEach(b => {
+                b.classList.remove("active", "bg-teal-50", "text-teal-700");
+                b.classList.add("text-slate-600", "hover:bg-slate-50");
+            });
+
+            const targetPanel = document.getElementById(`sandbox-${manipType}`);
+            if (targetPanel) targetPanel.classList.remove("hidden");
+            
+            const btn = document.getElementById(`manip-btn-${manipType}`);
+            if (btn) {
+                btn.classList.add("active", "bg-teal-50", "text-teal-700");
+                btn.classList.remove("text-slate-600", "hover:bg-slate-50");
+            }
+
+            if (manipType === 'tambahtolak') initTTVisuals();
+            if (manipType === 'darabbahagi') updateDBVisuals();
+            if (manipType === 'tekniksifir') initTSVisuals();
+        }
+
+        // SANDBOX 1: TAMBAH & TOLAK VISUAL JS
+        let ttMode = "tambah";
+        let ttValA = 3;
+        let ttValB = 2;
+        let ttValTotal = 6;
+        let ttSubtractCount = 0;
+        let ttIsCombined = false;
+
+        function setTTMode(mode) {
+            ttMode = mode;
+            const btnTambah = document.getElementById("tt-mode-tambah");
+            const btnTolak = document.getElementById("tt-mode-tolak");
+            const ctrlAdd = document.getElementById("tt-controls-add");
+            const ctrlSub = document.getElementById("tt-controls-sub");
+
+            if (mode === "tambah") {
+                btnTambah.className = "px-4 py-2 bg-white text-teal-700 rounded-lg shadow-sm transition-all";
+                btnTolak.className = "px-4 py-2 text-slate-600 rounded-lg transition-all";
+                ctrlAdd.classList.remove("hidden");
+                ctrlSub.classList.add("hidden");
+            } else {
+                btnTolak.className = "px-4 py-2 bg-white text-teal-700 rounded-lg shadow-sm transition-all";
+                btnTambah.className = "px-4 py-2 text-slate-600 rounded-lg transition-all";
+                ctrlSub.classList.remove("hidden");
+                ctrlAdd.classList.add("hidden");
+            }
+            resetTTModulo();
+        }
+
+        function adjustTTVal(variable, diff) {
+            if (variable === 'a') {
+                ttValA = Math.max(1, Math.min(8, ttValA + diff));
+                document.getElementById("tt-val-a").innerText = ttValA;
+            } else if (variable === 'b') {
+                ttValB = Math.max(1, Math.min(8, ttValB + diff));
+                document.getElementById("tt-val-b").innerText = ttValB;
+            } else if (variable === 't') {
+                ttValTotal = Math.max(1, Math.min(15, ttValTotal + diff));
+                document.getElementById("tt-val-total").innerText = ttValTotal;
+            }
+            resetTTModulo();
+        }
+
+        function initTTVisuals() {
+            const arena = document.getElementById("tambahtolak-arena");
+            const math = document.getElementById("tambahtolak-math");
+            if (!arena) return;
+            arena.innerHTML = "";
+
+            if (ttMode === "tambah") {
+                ttIsCombined = false;
+                // Left group box
+                const boxA = document.createElement("div");
+                boxA.id = "tt-box-a";
+                boxA.className = "p-4 bg-teal-50 border-4 border-teal-300 rounded-2xl flex flex-wrap gap-2 justify-center items-center max-w-[180px] min-h-[100px] transition-all duration-300";
+                for (let i = 0; i < ttValA; i++) {
+                    boxA.innerHTML += `<span class="text-3xl select-none">🍎</span>`;
+                }
+
+                // Plus symbol
+                const plus = document.createElement("span");
+                plus.id = "tt-plus-symbol";
+                plus.className = "text-4xl font-black text-teal-500 self-center";
+                plus.innerText = "+";
+
+                // Right group box
+                const boxB = document.createElement("div");
+                boxB.id = "tt-box-b";
+                boxB.className = "p-4 bg-amber-50 border-4 border-amber-300 rounded-2xl flex flex-wrap gap-2 justify-center items-center max-w-[180px] min-h-[100px] transition-all duration-300";
+                for (let i = 0; i < ttValB; i++) {
+                    boxB.innerHTML += `<span class="text-3xl select-none">🍏</span>`;
+                }
+
+                arena.appendChild(boxA);
+                arena.appendChild(plus);
+                arena.appendChild(boxB);
+
+                if (math) {
+                    math.innerHTML = `
+                        <div class="text-2xl font-bold text-teal-950 font-friendly">
+                            Kumpulan A (${ttValA} epal) + Kumpulan B (${ttValB} epal) = <span class="text-slate-400">?</span>
+                        </div>
+                    `;
+                }
+            } else {
+                ttSubtractCount = 0;
+                const container = document.createElement("div");
+                container.className = "flex flex-wrap gap-3 justify-center items-center max-w-sm";
+
+                for (let i = 0; i < ttValTotal; i++) {
+                    const apple = document.createElement("button");
+                    apple.id = `tt-apple-${i}`;
+                    apple.className = "w-14 h-14 bg-white hover:bg-slate-50 border-2 border-slate-200 rounded-2xl flex items-center justify-center text-3xl shadow-sm transition-all duration-150 transform active:scale-95";
+                    apple.innerText = "🍎";
+                    apple.onclick = () => ttPopApple(i);
+                    container.appendChild(apple);
+                }
+                arena.appendChild(container);
+                updateTTSignboard();
+            }
+        }
+
+        function executeAddCombine() {
+            if (ttMode !== "tambah" || ttIsCombined) return;
+            ttIsCombined = true;
+
+            const arena = document.getElementById("tambahtolak-arena");
+            if (!arena) return;
+            arena.innerHTML = "";
+
+            const bigBox = document.createElement("div");
+            bigBox.className = "p-6 bg-emerald-50 border-4 border-emerald-400 rounded-3xl flex flex-wrap gap-3 justify-center items-center max-w-md min-h-[120px] shadow-lg correct-pop";
+            
+            for (let i = 0; i < ttValA; i++) {
+                bigBox.innerHTML += `<span class="text-4xl select-none">🍎</span>`;
+            }
+            for (let i = 0; i < ttValB; i++) {
+                bigBox.innerHTML += `<span class="text-4xl select-none">🍏</span>`;
+            }
+
+            arena.appendChild(bigBox);
+
+            const resultSum = ttValA + ttValB;
+            const math = document.getElementById("tambahtolak-math");
+            if (math) {
+                math.innerHTML = `
+                    <div class="text-3xl font-extrabold text-emerald-800 font-friendly">
+                        ${ttValA} + ${ttValB} = <span class="text-yellow-500 font-black text-4xl">${resultSum}</span>
+                    </div>
+                `;
+            }
+            showToast("Bagus!", `Gabungan menghasilkan jumlah ${resultSum}`);
+        }
+
+        function ttPopApple(idx) {
+            const apple = document.getElementById(`tt-apple-${idx}`);
+            if (!apple) return;
+
+            if (apple.classList.contains("popped")) {
+                apple.classList.remove("popped");
+                apple.innerHTML = "🍎";
+                apple.className = "w-14 h-14 bg-white hover:bg-slate-50 border-2 border-slate-200 rounded-2xl flex items-center justify-center text-3xl shadow-sm transition-all duration-150 transform active:scale-95";
+                ttSubtractCount--;
+            } else {
+                apple.classList.add("popped");
+                apple.innerHTML = `<div class="relative w-full h-full flex items-center justify-center">
+                    <span class="opacity-35">🍎</span>
+                    <i class="fa-solid fa-xmark text-red-500 text-4xl absolute"></i>
+                </div>`;
+                apple.className = "w-14 h-14 bg-red-50/55 border-2 border-red-300 rounded-2xl flex items-center justify-center text-3xl shadow-inner transition-all duration-150 transform active:scale-95 popped";
+                ttSubtractCount++;
+            }
+            updateTTSignboard();
+        }
+
+        function updateTTSignboard() {
+            const math = document.getElementById("tambahtolak-math");
+            if (!math) return;
+            const balance = ttValTotal - ttSubtractCount;
+            math.innerHTML = `
+                <div class="text-2xl font-bold text-slate-700 font-friendly">
+                    ${ttValTotal} - ${ttSubtractCount} = <span class="text-red-500 text-3xl font-black">${balance}</span>
+                </div>
+            `;
+        }
+
+        function resetTTModulo() {
+            initTTVisuals();
+        }
+
+        // SANDBOX 2: TEKNIK SIFIR PANTAS JS
+        let tsMode = "jari"; // "jari" or "kotak"
+        let tsActiveFinger = 5;
+
+        function setTSMode(mode) {
+            tsMode = mode;
+            const btnJari = document.getElementById("ts-mode-jari");
+            const btnKotak = document.getElementById("ts-mode-kotak");
+
+            if (mode === 'jari') {
+                if (btnJari) btnJari.className = "px-4 py-2 bg-white text-teal-700 rounded-lg shadow-sm transition-all";
+                if (btnKotak) btnKotak.className = "px-4 py-2 text-slate-600 rounded-lg transition-all";
+            } else {
+                if (btnKotak) btnKotak.className = "px-4 py-2 bg-white text-teal-700 rounded-lg shadow-sm transition-all";
+                if (btnJari) btnJari.className = "px-4 py-2 text-slate-600 rounded-lg transition-all";
+            }
+            initTSVisuals();
+        }
+
+        function initTSVisuals() {
+            const arena = document.getElementById("sifir-arena");
+            if (!arena) return;
+            arena.innerHTML = "";
+
+            if (tsMode === "jari") {
+                const handsContainer = document.createElement("div");
+                handsContainer.className = "flex flex-col items-center space-y-4 w-full";
+
+                const subTitle = document.createElement("p");
+                subTitle.className = "text-xs text-slate-500 font-bold text-center";
+                subTitle.innerText = "Tekan mana-mana nombor jari (1 - 10) untuk melipatnya:";
+                handsContainer.appendChild(subTitle);
+
+                const fingersRow = document.createElement("div");
+                fingersRow.className = "flex items-end justify-center gap-2 sm:gap-4 h-32 w-full max-w-lg px-4 border-b-4 border-slate-300 pb-1";
+
+                for (let i = 1; i <= 10; i++) {
+                    const fingerBtn = document.createElement("button");
+                    fingerBtn.id = `finger-${i}`;
+                    fingerBtn.onclick = () => clickFingerSifir(i);
+                    fingersRow.appendChild(fingerBtn);
+                }
+                handsContainer.appendChild(fingersRow);
+                arena.appendChild(handsContainer);
+
+                clickFingerSifir(tsActiveFinger);
+            } else {
+                const gridTable = document.createElement("div");
+                gridTable.className = "grid grid-cols-10 gap-1 text-center bg-white p-3 rounded-2xl border border-slate-200 max-w-sm w-full";
+                
+                gridTable.appendChild(createGridCell("×", "bg-slate-800 text-white font-bold text-xs rounded-lg"));
+                for (let col = 1; col <= 9; col++) {
+                    gridTable.appendChild(createGridCell(col.toString(), "bg-teal-600 text-white font-bold text-xs rounded-lg"));
+                }
+
+                for (let row = 1; row <= 9; row++) {
+                    gridTable.appendChild(createGridCell(row.toString(), "bg-teal-600 text-white font-bold text-xs rounded-lg"));
+                    
+                    for (let col = 1; col <= 9; col++) {
+                        const cellId = `grid-cell-${row}-${col}`;
+                        const cell = createGridCell((row * col).toString(), "bg-slate-50 text-slate-800 text-xs font-semibold hover:bg-amber-100 cursor-pointer rounded transition-all");
+                        cell.id = cellId;
+                        cell.onclick = () => highlightGridCell(row, col);
+                        gridTable.appendChild(cell);
+                    }
+                }
+                arena.appendChild(gridTable);
+                highlightGridCell(3, 4);
+            }
+        }
+
+        function clickFingerSifir(num) {
+            tsActiveFinger = num;
+            const leftCount = num - 1;
+            const rightCount = 10 - num;
+            const resultValue = 9 * num;
+
+            for (let i = 1; i <= 10; i++) {
+                const f = document.getElementById(`finger-${i}`);
+                if (!f) continue;
+
+                if (i === num) {
+                    f.className = "finger-folded w-8 h-16 bg-slate-400 text-slate-800 border-2 border-slate-600 rounded-t-2xl font-extrabold text-xs flex items-center justify-center shadow-inner cursor-pointer";
+                    f.innerText = "X";
+                } else if (i < num) {
+                    f.className = "finger-active w-8 h-24 bg-blue-500 text-white border-2 border-blue-700 rounded-t-2xl font-extrabold text-sm flex items-center justify-center shadow-md cursor-pointer";
+                    f.innerText = i;
+                } else {
+                    f.className = "finger-active w-8 h-24 bg-emerald-500 text-white border-2 border-emerald-700 rounded-t-2xl font-extrabold text-sm flex items-center justify-center shadow-md cursor-pointer";
+                    f.innerText = i;
+                }
+            }
+
+            const explain = document.getElementById("sifir-math-explainer");
+            if (explain) {
+                explain.innerHTML = `
+                    <div class="text-3xl font-black text-amber-900 font-friendly mb-1">
+                        9 × ${num} = <span class="text-blue-600">${leftCount}</span><span class="text-emerald-600">${rightCount}</span>
+                    </div>
+                    <p class="text-xs text-slate-600 leading-relaxed font-semibold">
+                        Langkah: Jari ke-${num} dilipat. Jari di sebelah kiri mewakili lajur <span class="text-blue-600 font-bold">PULUH (${leftCount})</span>, manakala jari di sebelah kanan mewakili lajur <span class="text-emerald-600 font-bold">SA (${rightCount})</span>. Hasilnya ialah <span class="text-amber-800 font-extrabold">${resultValue}</span>!
+                    </p>
+                `;
+            }
+        }
+
+        function createGridCell(text, classes) {
+            const div = document.createElement("div");
+            div.className = `p-2 ${classes}`;
+            div.innerText = text;
+            return div;
+        }
+
+        function highlightGridCell(row, col) {
+            for (let r = 1; r <= 9; r++) {
+                for (let c = 1; c <= 9; c++) {
+                    const cell = document.getElementById(`grid-cell-${r}-${c}`);
+                    if (cell) cell.className = "bg-slate-50 text-slate-800 text-xs font-semibold hover:bg-amber-100 cursor-pointer rounded transition-all p-2";
+                }
+            }
+
+            for (let c = 1; c <= 9; c++) {
+                const cell = document.getElementById(`grid-cell-${row}-${c}`);
+                if (cell) cell.classList.add("bg-teal-50");
+            }
+            for (let r = 1; r <= 9; r++) {
+                const cell = document.getElementById(`grid-cell-${r}-${col}`);
+                if (cell) cell.classList.add("bg-teal-50");
+            }
+
+            const targetCell = document.getElementById(`grid-cell-${row}-${col}`);
+            if (targetCell) {
+                targetCell.className = "bg-amber-400 text-slate-900 text-sm font-extrabold rounded-lg correct-pop p-2 shadow-md";
+            }
+
+            const explain = document.getElementById("sifir-math-explainer");
+            if (explain) {
+                explain.innerHTML = `
+                    <div class="text-2xl font-extrabold text-teal-950 font-friendly mb-1">
+                        ${row} × ${col} = <span class="text-amber-600 text-3xl font-black">${row * col}</span>
+                    </div>
+                `;
+            }
+        }
+
+        // SANDBOX 3: Counters Sandbox
+        let activeCounterCount = 0;
+        function addDigitalCounter(color) {
+            const container = document.getElementById("counters-box");
+            if (!container) return;
+            const emptyText = document.getElementById("counters-box-empty-text");
+            if (emptyText) emptyText.style.display = "none";
+
+            const item = document.createElement("div");
+            let bgClass = "bg-rose-500 shadow-rose-300";
+            if (color === 'blue') bgClass = "bg-sky-500 shadow-sky-300";
+            if (color === 'yellow') bgClass = "bg-amber-400 shadow-amber-200";
+
+            item.className = `${bgClass} w-12 h-12 rounded-full shadow-md cursor-pointer transform hover:scale-110 active:scale-95 transition-all flex items-center justify-center text-white font-bold select-none`;
+            item.onclick = function() {
+                item.remove();
+                activeCounterCount--;
+                const sumEl = document.getElementById("digital-counter-sum");
+                if (sumEl) sumEl.innerText = activeCounterCount;
+                if (activeCounterCount === 0 && emptyText) {
+                    emptyText.style.display = "flex";
+                }
+            };
+            container.appendChild(item);
+            activeCounterCount++;
+            const sumEl = document.getElementById("digital-counter-sum");
+            if (sumEl) sumEl.innerText = activeCounterCount;
+        }
+
+        function clearDigitalCounters() {
+            const container = document.getElementById("counters-box");
+            if (container) {
+                container.innerHTML = `<span class="absolute inset-0 flex items-center justify-center text-slate-300 font-bold text-2xl font-friendly select-none pointer-events-none" id="counters-box-empty-text">KOTAK PEMBILANG KOSONG</span>`;
+            }
+            activeCounterCount = 0;
+            const sumEl = document.getElementById("digital-counter-sum");
+            if (sumEl) sumEl.innerText = 0;
+        }
+
+        // SANDBOX 4: Ten Frame Sandbox
+        let tenframeColor = "red";
+        let tfData1 = Array(10).fill(null);
+        let tfData2 = Array(10).fill(null);
+
+        function initSandboxTenframe() {
+            renderTenframeGrid("tenframe-grid-1", tfData1, 1);
+            renderTenframeGrid("tenframe-grid-2", tfData2, 2);
+            updateTenframeTotals();
+        }
+
+        function renderTenframeGrid(gridId, dataArr, gridNum) {
+            const grid = document.getElementById(gridId);
+            if (!grid) return;
+            grid.innerHTML = "";
+            for (let i = 0; i < 10; i++) {
+                const cell = document.createElement("button");
+                cell.className = "border border-slate-300 flex items-center justify-center transition-all bg-white hover:bg-slate-50";
+                cell.onclick = () => handleTenframeCellClick(gridNum, i);
+                
+                if (dataArr[i] === 'red') {
+                    cell.innerHTML = `<span class="w-10 h-10 rounded-full bg-rose-500 shadow-inner flex items-center justify-center text-white text-[10px] font-bold select-none">R</span>`;
+                } else if (dataArr[i] === 'yellow') {
+                    cell.innerHTML = `<span class="w-10 h-10 rounded-full bg-amber-400 shadow-inner flex items-center justify-center text-slate-900 text-[10px] font-bold select-none">Y</span>`;
+                }
+                grid.appendChild(cell);
+            }
+        }
+
+        function handleTenframeCellClick(gridNum, cellIdx) {
+            const arr = gridNum === 1 ? tfData1 : tfData2;
+            if (tenframeColor === 'eraser') {
+                arr[cellIdx] = null;
+            } else {
+                arr[cellIdx] = tenframeColor;
+            }
+            initSandboxTenframe();
+        }
+
+        function setTenframeActiveColor(color) {
+            tenframeColor = color;
+            document.querySelectorAll(".tenframe-tool").forEach(b => {
+                b.classList.remove("border-teal-600");
+                b.classList.add("border-transparent");
+            });
+
+            const activeBtn = document.getElementById(`tf-color-${color}`);
+            if (activeBtn) {
+                activeBtn.classList.remove("border-transparent");
+                activeBtn.classList.add("border-teal-600");
+            }
+        }
+
+        function updateTenframeTotals() {
+            const combined = [...tfData1, ...tfData2];
+            const reds = combined.filter(v => v === 'red').length;
+            const yellows = combined.filter(v => v === 'yellow').length;
+
+            const redEl = document.getElementById("tf-count-red");
+            const yelEl = document.getElementById("tf-count-yellow");
+
+            if (redEl) redEl.innerText = reds;
+            if (yelEl) yelEl.innerText = yellows;
+        }
+
+        function clearTenframes() {
+            tfData1 = Array(10).fill(null);
+            tfData2 = Array(10).fill(null);
+            initSandboxTenframe();
+        }
+
+        // SANDBOX 5: Wang Sandbox
+        let walletSumValue = 0;
+        function addMoneyToWallet(val) {
+            const container = document.getElementById("wallet-box");
+            if (!container) return;
+            const emptyText = document.getElementById("wallet-box-empty-text");
+            if (emptyText) emptyText.style.display = "none";
+
+            const item = document.createElement("div");
+            let bgClass = "bg-blue-100 text-blue-800 border-blue-400";
+            if (val === 5) bgClass = "bg-green-100 text-green-800 border-green-400";
+            if (val === 10) bgClass = "bg-red-100 text-red-800 border-red-400";
+            if (val === 20) bgClass = "bg-orange-100 text-orange-800 border-orange-400";
+            if (val === 50) bgClass = "bg-teal-100 text-teal-800 border-teal-400";
+            if (val === 100) bgClass = "bg-purple-100 text-purple-800 border-purple-400";
+
+            item.className = `${bgClass} border-2 px-4 py-2 rounded-2xl text-sm font-extrabold shadow-md cursor-pointer transform hover:scale-105 active:scale-95 transition-all select-none flex items-center gap-1.5`;
+            item.innerHTML = `<span>RM${val}</span> <i class="fa-solid fa-circle-xmark text-slate-400"></i>`;
+            item.onclick = function() {
+                item.remove();
+                walletSumValue -= val;
+                const sumEl = document.getElementById("wallet-sum");
+                if (sumEl) sumEl.innerText = `RM ${walletSumValue}`;
+                if (walletSumValue === 0 && emptyText) {
+                    emptyText.style.display = "flex";
+                }
+            };
+            container.appendChild(item);
+            walletSumValue += val;
+            const sumEl = document.getElementById("wallet-sum");
+            if (sumEl) sumEl.innerText = `RM ${walletSumValue}`;
+        }
+
+        function clearWallet() {
+            const container = document.getElementById("wallet-box");
+            if (container) {
+                container.innerHTML = `<span class="absolute inset-0 flex items-center justify-center text-emerald-900/10 font-bold text-2xl font-friendly select-none pointer-events-none" id="wallet-box-empty-text">DOMPET KOSONG</span>`;
+            }
+            walletSumValue = 0;
+            const sumEl = document.getElementById("wallet-sum");
+            if (sumEl) sumEl.innerText = "RM 0";
+        }
+
+        // SANDBOX 6: Jam Model Sandbox
+        let clockHours = 12;
+        let clockMinutes = 0;
+
+        function adjustClockTime(hDiff, mDiff) {
+            clockHours = (clockHours + hDiff) % 12;
+            if (clockHours === 0) clockHours = 12;
+            clockMinutes = (clockMinutes + mDiff) % 60;
+            updateClockUIPositions();
+        }
+
+        function updateClockUIPositions() {
+            const minDeg = clockMinutes * 6;
+            const hrDeg = (clockHours * 30) + (clockMinutes * 0.5);
+
+            const hrHand = document.getElementById("hour-hand");
+            const minHand = document.getElementById("minute-hand");
+            const clkDisp = document.getElementById("digital-clock-display");
+
+            if (hrHand) hrHand.style.transform = `rotate(${hrDeg}deg)`;
+            if (minHand) minHand.style.transform = `rotate(${minDeg}deg)`;
+
+            const padMin = clockMinutes.toString().padStart(2, '0');
+            if (clkDisp) clkDisp.innerText = `${clockHours}:${padMin} Pagi/Petang`;
+        }
+
+        function resetClock() {
+            clockHours = 12;
+            clockMinutes = 0;
+            updateClockUIPositions();
+        }
+
+        // SANDBOX 7: Sifir & Bahagi Visual Sandbox JS
+        let dbMode = "darab";
+        let dbGroups = 3;
+        let dbMembers = 4;
+        let dbTotal = 12;
+        let dbShare = 3;
+
+        function setDBMode(mode) {
+            dbMode = mode;
+            const btnDarab = document.getElementById("db-mode-darab");
+            const btnBahagi = document.getElementById("db-mode-bahagi");
+            const ctrlDarab = document.getElementById("db-controls-darab");
+            const ctrlBahagi = document.getElementById("db-controls-bahagi");
+
+            if (mode === 'darab') {
+                if (btnDarab) btnDarab.className = "px-4 py-2 bg-white text-teal-700 rounded-xl shadow-sm transition-all flex items-center gap-1.5";
+                if (btnBahagi) btnBahagi.className = "px-4 py-2 text-slate-600 rounded-xl transition-all flex items-center gap-1.5";
+                if (ctrlDarab) ctrlDarab.classList.remove("hidden");
+                if (ctrlBahagi) ctrlBahagi.classList.add("hidden");
+            } else {
+                if (btnBahagi) btnBahagi.className = "px-4 py-2 bg-white text-teal-700 rounded-xl shadow-sm transition-all flex items-center gap-1.5";
+                if (btnDarab) btnDarab.className = "px-4 py-2 text-slate-600 rounded-xl transition-all flex items-center gap-1.5";
+                if (ctrlBahagi) ctrlBahagi.classList.remove("hidden");
+                if (ctrlDarab) ctrlDarab.classList.add("hidden");
+            }
+            updateDBVisuals();
+        }
+
+        function adjustDarabVal(type, diff) {
+            if (type === 'g') {
+                dbGroups = Math.max(1, Math.min(5, dbGroups + diff));
+                document.getElementById("db-val-groups").innerText = dbGroups;
+            } else {
+                dbMembers = Math.max(1, Math.min(10, dbMembers + diff));
+                document.getElementById("db-val-members").innerText = dbMembers;
+            }
+            updateDBVisuals();
+        }
+
+        function adjustBahagiVal(type, diff) {
+            if (type === 't') {
+                dbTotal = Math.max(1, Math.min(30, dbTotal + diff));
+                document.getElementById("db-val-total").innerText = dbTotal;
+            } else {
+                dbShare = Math.max(1, Math.min(6, dbShare + diff));
+                document.getElementById("db-val-share").innerText = dbShare;
+            }
+            updateDBVisuals();
+        }
+
+        function updateDBVisuals() {
+            const arena = document.getElementById("db-display-arena");
+            const explainer = document.getElementById("db-explainer-panel");
+            if (!arena || !explainer) return;
+
+            arena.innerHTML = "";
+            const emoji = "🍎";
+
+            if (dbMode === 'darab') {
+                for (let g = 1; g <= dbGroups; g++) {
+                    const groupContainer = document.createElement("div");
+                    groupContainer.className = "p-4 bg-teal-50 border-4 border-teal-400 rounded-3xl flex flex-col items-center justify-between min-w-[100px] min-h-[120px] shadow-sm relative";
+                    
+                    const label = document.createElement("span");
+                    label.className = "text-[10px] font-bold text-teal-800 bg-teal-200/50 px-2 py-0.5 rounded-full mb-2";
+                    label.innerText = `Piring ${g}`;
+                    groupContainer.appendChild(label);
+
+                    const membersGrid = document.createElement("div");
+                    membersGrid.className = "flex flex-wrap gap-1 justify-center max-w-[80px]";
+                    for (let m = 1; m <= dbMembers; m++) {
+                        const item = document.createElement("span");
+                        item.className = "text-xl select-none";
+                        item.innerText = emoji;
+                        membersGrid.appendChild(item);
+                    }
+                    groupContainer.appendChild(membersGrid);
+                    arena.appendChild(groupContainer);
+                }
+
+                const totalSum = dbGroups * dbMembers;
+                explainer.innerHTML = `
+                    <div class="space-y-1">
+                        <span class="text-xs font-bold text-teal-600 block uppercase"><i class="fa-solid fa-lightbulb"></i> Konsep Penambahan Berulang (Darab)</span>
+                        <div class="text-3xl font-extrabold font-friendly text-teal-950 flex justify-center items-center gap-2">
+                            <span>${dbGroups}</span> <span class="text-xl text-teal-600">Kumpulan</span> 
+                            <span class="text-xl">×</span> 
+                            <span>${dbMembers}</span> <span class="text-xl text-teal-600">Ahli</span> 
+                            <span>=</span> 
+                            <span class="text-yellow-500 font-black">${totalSum}</span>
+                        </div>
+                    </div>
+                `;
+
+            } else {
+                const shareAmount = Math.floor(dbTotal / dbShare);
+                const remainder = dbTotal % dbShare;
+
+                for (let s = 1; s <= dbShare; s++) {
+                    const plate = document.createElement("div");
+                    plate.className = "p-4 bg-amber-50 border-4 border-dashed border-amber-400 rounded-3xl flex flex-col items-center justify-between min-w-[100px] min-h-[120px] shadow-sm relative";
+                    
+                    const label = document.createElement("span");
+                    label.className = "text-[10px] font-bold text-amber-800 bg-amber-200/50 px-2 py-0.5 rounded-full mb-2";
+                    label.innerText = `Piring ${s}`;
+                    plate.appendChild(label);
+
+                    const itemsGrid = document.createElement("div");
+                    itemsGrid.className = "flex flex-wrap gap-1 justify-center max-w-[80px]";
+                    
+                    for (let i = 1; i <= shareAmount; i++) {
+                        const item = document.createElement("span");
+                        item.className = "text-xl select-none";
+                        item.innerText = emoji;
+                        itemsGrid.appendChild(item);
+                    }
+                    plate.appendChild(itemsGrid);
+                    arena.appendChild(plate);
+                }
+
+                if (remainder > 0) {
+                    const remainderBox = document.createElement("div");
+                    remainderBox.className = "p-4 bg-rose-50 border-4 border-rose-300 rounded-3xl flex flex-col items-center justify-between min-w-[100px] min-h-[120px] shadow-inner opacity-80";
+                    
+                    const label = document.createElement("span");
+                    label.className = "text-[10px] font-bold text-rose-800 bg-rose-200 px-2 py-0.5 rounded-full mb-2";
+                    label.innerText = `Baki`;
+                    remainderBox.appendChild(label);
+
+                    const itemsGrid = document.createElement("div");
+                    itemsGrid.className = "flex flex-wrap gap-1 justify-center max-w-[80px]";
+                    for (let r = 1; r <= remainder; r++) {
+                        const item = document.createElement("span");
+                        item.className = "text-xl opacity-60";
+                        item.innerText = emoji;
+                        itemsGrid.appendChild(item);
+                    }
+                    remainderBox.appendChild(itemsGrid);
+                    arena.appendChild(remainderBox);
+                }
+
+                explainer.innerHTML = `
+                    <div class="space-y-1">
+                        <span class="text-xs font-bold text-amber-600 block uppercase"><i class="fa-solid fa-lightbulb"></i> Konsep Perkongsian Adil (Bahagi)</span>
+                        <div class="text-3xl font-extrabold font-friendly text-teal-950 flex justify-center items-center gap-2">
+                            <span>${dbTotal}</span> <span class="text-xl text-amber-600">Epal Asal</span> 
+                            <span class="text-xl">÷</span> 
+                            <span>${dbShare}</span> <span class="text-xl text-amber-600">Piring</span> 
+                            <span>=</span> 
+                            <span class="text-teal-600 font-black">${shareAmount}</span>
+                            ${remainder > 0 ? `<span class="text-xs text-rose-500 font-bold ml-1">(Baki ${remainder})</span>` : ""}
+                        </div>
+                    </div>
+                `;
+            }
+        }
+
+        // Custom Toast System
+        function showToast(title, message) {
+            const container = document.getElementById("toast-container");
+            if (!container) return;
+            const toast = document.createElement("div");
+            toast.className = "bg-slate-900 text-white rounded-2xl shadow-2xl p-4 flex gap-3 border border-slate-800 items-start transition-all transform duration-300 translate-y-10 opacity-0 max-w-xs";
+            
+            toast.innerHTML = `
+                <div class="bg-teal-500 text-white p-2 rounded-xl text-xs"><i class="fa-solid fa-bell"></i></div>
+                <div class="space-y-0.5">
+                    <strong class="text-xs font-bold text-teal-300 block">${title}</strong>
+                    <p class="text-[11px] text-slate-300 leading-tight">${message}</p>
+                </div>
+            `;
+            container.appendChild(toast);
+            
+            setTimeout(() => {
+                toast.classList.remove("translate-y-10", "opacity-0");
+            }, 10);
+
+            setTimeout(() => {
+                toast.classList.add("translate-y-10", "opacity-0");
+                setTimeout(() => toast.remove(), 300);
+            }, 3000);
+        }
+    </script>
+</body>
+</html>
